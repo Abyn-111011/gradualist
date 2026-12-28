@@ -1,1442 +1,244 @@
-<!DOCTYPE html>
-<html lang="en" data-theme="light" data-accent="terracotta">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#fdfaf6">
-<meta name="description" content="gradualist — a quiet local habit tracker, calendar, and daily organizer">
-<title>gradualist</title>
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rihlah</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Amiri&display=swap" rel="stylesheet">
 <style>
-  :root {
-    color-scheme: light;
-    --bg: #fdfaf6;
-    --surface: #ffffff;
-    --surface-2: #f5f0e8;
-    --surface-3: #ece4d8;
-    --border: #e6dccd;
-    --border-strong: #d7cab7;
-    --ink: #2c2620;
-    --ink-soft: #736a5f;
-    --ink-faint: #988e82;
-    --terra: #a85f3c;
-    --sage: #4f7566;
-    --mauve: #7b5f84;
-    --amber: #9c6b2f;
-    --success: #4f7566;
-    --success-soft: #e4eeea;
-    --danger: #a34e4e;
-    --danger-soft: #f7e6e6;
-    --accent-ink: #ffffff;
-    --radius: 14px;
-    --shadow: 0 8px 26px -14px rgba(44, 38, 32, 0.14);
-    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  }
-
-  html[data-theme="dark"] {
-    color-scheme: dark;
-    --bg: #191614;
-    --surface: #231f1c;
-    --surface-2: #2c2723;
-    --surface-3: #352f2a;
-    --border: #3c342e;
-    --border-strong: #4e443c;
-    --ink: #ede8e1;
-    --ink-soft: #aaa197;
-    --ink-faint: #857c73;
-    --terra: #d99a76;
-    --sage: #8fb8a4;
-    --mauve: #c3a6cc;
-    --amber: #d9a46c;
-    --success: #8fb8a4;
-    --success-soft: #26342e;
-    --danger: #dc9696;
-    --danger-soft: #3b2525;
-    --accent-ink: #1b1714;
-    --shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.55);
-  }
-
-  html[data-accent="terracotta"] { --accent: var(--terra); }
-  html[data-accent="sage"]       { --accent: var(--sage); }
-  html[data-accent="mauve"]      { --accent: var(--mauve); }
-  html[data-accent="amber"]      { --accent: var(--amber); }
-
-  :root {
-    --accent-soft: color-mix(in srgb, var(--accent) 14%, var(--surface));
-    --accent-border: color-mix(in srgb, var(--accent) 34%, var(--surface));
-    --sage-soft: color-mix(in srgb, var(--sage) 14%, var(--surface));
-    --mauve-soft: color-mix(in srgb, var(--mauve) 14%, var(--surface));
-    --amber-soft: color-mix(in srgb, var(--amber) 14%, var(--surface));
-  }
-
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0; background: var(--bg); color: var(--ink);
-    font-family: var(--font); font-size: 13px; line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
-    -webkit-tap-highlight-color: transparent;
-    overscroll-behavior-x: none;
-  }
-  [hidden] { display: none !important; }
-
-  a { color: inherit; text-decoration: none; }
-  button, input, select, textarea { font: inherit; color: inherit; }
-  button, a, input, select, textarea { touch-action: manipulation; }
-  button { cursor: pointer; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  input, select, textarea {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
-    padding: 8px 10px; width: 100%; min-width: 0;
-    transition: border-color 0.16s ease, background-color 0.16s ease;
-  }
-  input:hover, select:hover, textarea:hover { border-color: var(--border-strong); }
-  input:focus-visible, select:focus-visible, textarea:focus-visible {
-    outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent);
-  }
-  select { background-color: var(--surface); color: var(--ink); }
-  textarea { resize: vertical; }
-  ::placeholder { color: var(--ink-faint); }
-
-  .skip-link {
-    position: absolute; left: 12px; top: -48px; z-index: 200;
-    background: var(--accent); color: var(--accent-ink); padding: 8px 14px;
-    border-radius: 8px; font-weight: 600;
-    transition: top 0.16s ease;
-  }
-  .skip-link:focus { top: 10px; }
-
-  /* Top bar */
-  .bar {
-    position: sticky; top: 0; z-index: 50;
-    background: color-mix(in srgb, var(--surface) 92%, transparent);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
-  }
-  .bar-inner {
-    height: 60px; max-width: 1320px; margin: 0 auto; padding: 0 24px;
-    display: flex; align-items: center; justify-content: space-between; gap: 18px;
-  }
-  .brand { font-size: 17px; font-weight: 700; letter-spacing: -0.4px; white-space: nowrap; }
-  .menu { display: flex; gap: 4px; align-items: center; overflow-x: auto; scrollbar-width: none; }
-  .menu::-webkit-scrollbar { display: none; }
-  .menu a {
-    font-size: 11px; font-weight: 600; color: var(--ink-soft);
-    padding: 8px 12px; border-radius: 8px; white-space: nowrap;
-    text-transform: uppercase; letter-spacing: 0.06em;
-    transition: background-color 0.16s ease, color 0.16s ease;
-  }
-  .menu a:hover { background: var(--surface-2); color: var(--ink); }
-  .menu a.active { color: var(--accent); background: var(--accent-soft); }
-  .bar-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
-
-  .btn {
-    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    padding: 8px 14px; border-radius: 9px; font-size: 12px; font-weight: 600;
-    border: 1px solid var(--border); background: var(--surface); color: var(--ink);
-    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
-  }
-  .btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
-  .btn:active { transform: translateY(0.5px); }
-  .btn.primary {
-    background: var(--accent); color: var(--accent-ink);
-    border-color: var(--accent);
-  }
-  .btn.primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); border-color: transparent; }
-  .btn.subtle { background: var(--surface-2); border-color: transparent; }
-  .btn.subtle:hover { background: var(--surface-3); }
-  .btn.sm { padding: 5px 10px; font-size: 11px; border-radius: 7px; }
-  .btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, var(--border)); }
-  .btn.danger:hover { background: var(--danger-soft); }
-  .btn.icon { width: 36px; height: 36px; padding: 0; font-size: 15px; }
-
-  /* Layout */
-  .wrap { padding: 28px 24px 80px; max-width: 1320px; margin: 0 auto; }
-  .view { display: none; }
-  .view.active { display: block; }
-  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
-  .eyebrow { margin: 0 0 4px; font-size: 11px; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.08em; }
-  h1, h2, h3 { text-wrap: balance; }
-  h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.6px; line-height: 1.2; }
-  h2 { margin: 0 0 14px; font-size: 11px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.08em; }
-  h3 { margin: 0; font-size: 11px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; }
-  .page-lead { margin: 0; font-size: 12px; color: var(--ink-soft); }
-
-  .card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 20px; box-shadow: var(--shadow); min-width: 0;
-  }
-  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-  .card-head h2, .card-head h3 { margin: 0; }
-  .card-hint { font-size: 11px; color: var(--ink-faint); }
-
-  /* Stats */
-  .stat-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
-  .stat {
-    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-    padding: 16px 18px; position: relative; overflow: hidden;
-  }
-  .stat::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--stat-color, var(--accent)); }
-  .stat .v { font-size: 26px; font-weight: 700; letter-spacing: -0.8px; font-variant-numeric: tabular-nums; line-height: 1.2; }
-  .stat .l { font-size: 10.5px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.07em; margin-top: 4px; }
-
-  /* Dashboard grid */
-  .dash-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
-  .dash-main, .dash-aside { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-  .charts-wrap { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 14px; }
-  .chart-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; box-shadow: var(--shadow);
-  }
-  svg.chart { width: 100%; height: auto; display: block; overflow: visible; font: 10px var(--font); }
-  svg.donut { width: 132px; height: 132px; margin: 2px auto 0; display: block; }
-  .chart-foot { font-size: 11px; color: var(--ink-soft); text-align: center; }
-  .chart-foot strong { color: var(--ink); font-variant-numeric: tabular-nums; }
-
-  /* Time blocks */
-  .block-list { display: flex; flex-direction: column; gap: 8px; }
-  .block-row {
-    width: 100%; display: flex; align-items: center; gap: 14px; text-align: left;
-    padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
-    background: var(--surface-2);
-    transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
-  }
-  .block-row:hover { border-color: var(--border-strong); transform: translateX(2px); }
-  .block-time { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink-soft); white-space: nowrap; min-width: 92px; }
-  .block-title { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
-  .block-note { font-size: 11px; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
-  .pill {
-    font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
-    text-transform: capitalize; white-space: nowrap; flex-shrink: 0;
-  }
-  .pill.focus { background: var(--accent-soft); color: var(--accent); }
-  .pill.task { background: var(--sage-soft); color: var(--sage); }
-  .pill.habit { background: var(--mauve-soft); color: var(--mauve); }
-  .pill.high { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); color: var(--danger); }
-  .pill.medium { background: var(--amber-soft); color: var(--amber); }
-  .pill.low { background: var(--surface-3); color: var(--ink-soft); }
-
-  /* Timer */
-  .timer-wrap { position: relative; width: 168px; height: 168px; margin: 4px auto 14px; }
-  .timer-ring { width: 168px; height: 168px; display: block; }
-  .timer-ring .track { stroke: var(--surface-3); }
-  .timer-ring .progress { stroke: var(--accent); transition: stroke-dashoffset 0.35s linear; }
-  .timer-center {
-    position: absolute; inset: 0; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; pointer-events: none;
-  }
-  .timer-time { font-size: 32px; font-weight: 700; letter-spacing: -1px; font-variant-numeric: tabular-nums; line-height: 1.1; }
-  .timer-sub { font-size: 10px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 3px; }
-  .timer-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
-  .timer-modes .btn { padding: 7px 4px; font-size: 11px; }
-  .timer-modes .btn.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
-  .timer-controls { display: flex; gap: 8px; }
-  .timer-controls .btn { flex: 1; }
-
-  /* Calendar */
-  .section-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-  .section-bar .group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .week-title { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; padding: 0 4px; }
-  .cal-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
-  .week-grid { display: grid; grid-template-columns: 56px repeat(7, minmax(112px, 1fr)); min-width: 840px; }
-  .week-head {
-    padding: 10px 6px; text-align: center; font-size: 10.5px; font-weight: 700;
-    color: var(--ink-soft); border-bottom: 1px solid var(--border);
-    background: var(--surface-2); text-transform: uppercase; letter-spacing: 0.06em;
-  }
-  .week-head .dnum { display: block; font-size: 15px; font-weight: 700; color: var(--ink); margin-top: 3px; font-variant-numeric: tabular-nums; }
-  .week-head.today { background: var(--accent-soft); color: var(--accent); }
-  .week-head.today .dnum { color: var(--accent); }
-  .week-gutter { border-right: 1px solid var(--border); background: var(--surface-2); }
-  .day-col {
-    border-right: 1px solid var(--border); min-width: 0; padding: 12px 8px;
-    display: flex; flex-direction: column; gap: 7px; min-height: 340px; background: var(--surface);
-  }
-  .day-col:last-child { border-right: none; }
-  .day-col.today { background: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
-  .day-block {
-    width: 100%; text-align: left; border: none; border-left: 3px solid var(--sage);
-    border-radius: 7px; padding: 7px 9px; background: var(--sage-soft);
-    transition: filter 0.16s ease, transform 0.16s ease;
-  }
-  .day-block.focus { border-left-color: var(--accent); background: var(--accent-soft); }
-  .day-block.habit { border-left-color: var(--mauve); background: var(--mauve-soft); }
-  .day-block:hover { filter: brightness(0.97); transform: translateY(-1px); }
-  .day-block .t { display: block; font-size: 11.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .day-block .d { display: block; font-size: 10px; color: var(--ink-soft); font-variant-numeric: tabular-nums; margin-top: 2px; }
-  .day-add { margin-top: auto; }
-
-  /* Habits */
-  .habit-list, .task-list { display: flex; flex-direction: column; gap: 8px; }
-  .habit-row, .task-row {
-    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
-    border: 1px solid var(--border); border-radius: 11px; background: var(--surface);
-    min-width: 0;
-  }
-  .habit-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-  .habit-info, .task-main { flex: 1; min-width: 0; }
-  .habit-name, .task-title { font-weight: 600; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .habit-sched, .task-meta { font-size: 11px; color: var(--ink-soft); margin-top: 3px; display: flex; gap: 8px; flex-wrap: wrap; }
-  .habit-checks { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
-  .check-btn {
-    width: 26px; height: 26px; border-radius: 7px; border: 1.5px solid var(--border);
-    background: var(--surface); display: inline-flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 700; color: var(--ink-faint); flex-shrink: 0;
-    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-  }
-  .check-btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
-  .check-btn.done { background: var(--habit-color, var(--success)); border-color: var(--habit-color, var(--success)); color: #fff; }
-  .check-btn.done.light-check { color: #241d17; }
-  .day-letters { display: flex; gap: 5px; margin-bottom: 6px; font-size: 9.5px; font-weight: 700; color: var(--ink-faint); text-transform: uppercase; }
-  .day-letters span { width: 26px; text-align: center; }
-
-  /* Tasks */
-  .task-row.done .task-title { text-decoration: line-through; color: var(--ink-faint); }
-  .task-check { width: 22px; height: 22px; border-radius: 7px; }
-  .task-check.done { background: var(--success); border-color: var(--success); color: #fff; }
-  .task-note { font-size: 11px; color: var(--ink-soft); margin-top: 6px; overflow-wrap: anywhere; }
-  .task-actions { display: flex; gap: 6px; flex-shrink: 0; }
-  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
-  .filters .btn.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
-
-  /* Journal */
-  textarea.journal { min-height: 190px; line-height: 1.7; }
-  .journal-entry { padding: 14px 16px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); margin-bottom: 10px; }
-  .journal-entry .d { font-size: 11px; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; display: block; }
-  .journal-entry p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
-
-  /* Settings */
-  .setting { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 15px 0; border-bottom: 1px solid var(--border); }
-  .setting:last-child { border-bottom: none; }
-  .setting .l { font-size: 13px; font-weight: 600; }
-  .setting .v { font-size: 11.5px; color: var(--ink-soft); }
-  .swatches { display: flex; gap: 8px; }
-  .swatch {
-    width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent;
-    padding: 0; transition: transform 0.16s ease, border-color 0.16s ease;
-  }
-  .swatch:hover { transform: scale(1.1); }
-  .swatch.active { border-color: var(--ink); box-shadow: inset 0 0 0 3px var(--surface); }
-
-  /* Empty state & feedback */
-  .empty-state { padding: 28px 16px; text-align: center; color: var(--ink-soft); font-size: 12px; }
-  .toast {
-    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(8px);
-    background: var(--ink); color: var(--bg); padding: 10px 14px 10px 16px; border-radius: 10px;
-    font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 14px;
-    box-shadow: 0 12px 30px -8px rgba(0,0,0,0.28);
-    opacity: 0; pointer-events: none; z-index: 150;
-    transition: opacity 0.18s ease, transform 0.18s ease;
-  }
-  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
-  .toast-action { background: none; border: none; color: var(--accent); font-weight: 700; font-size: 12px; padding: 2px 4px; text-decoration: underline; }
-
-  .modal {
-    display: none; position: fixed; inset: 0; z-index: 100;
-    background: rgba(24, 20, 16, 0.32); backdrop-filter: blur(4px);
-    align-items: center; justify-content: center; padding: 20px;
-  }
-  .modal.open { display: flex; }
-  .modal-panel {
-    position: relative; background: var(--surface); border: 1px solid var(--border);
-    border-radius: var(--radius); width: min(500px, 94vw); max-height: 88vh;
-    overflow-y: auto; overscroll-behavior: contain; padding: 24px;
-    box-shadow: 0 24px 60px -14px rgba(0, 0, 0, 0.32);
-  }
-  .modal-panel h3 { font-size: 17px; font-weight: 700; color: var(--ink); text-transform: none; letter-spacing: -0.3px; margin: 0 36px 18px 0; }
-  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
-  .close-btn { position: absolute; top: 14px; right: 16px; width: 32px; height: 32px; border-radius: 8px; color: var(--ink-soft); font-size: 20px; line-height: 1; }
-  .close-btn:hover { background: var(--surface-2); }
-
-  .form-card { margin-bottom: 12px; }
-  .form-row { display: grid; grid-template-columns: 1fr 1fr 120px; gap: 10px; align-items: start; margin-bottom: 10px; }
-  label { display: block; font-size: 10.5px; font-weight: 700; color: var(--ink-soft); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.06em; }
-  .field-error { margin: 5px 0 0; font-size: 11px; color: var(--danger); min-height: 0; }
-  .field-error:empty { display: none; }
-
-  @media (max-width: 980px) {
-    .dash-grid { grid-template-columns: 1fr; }
-    .dash-aside { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
-    .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .charts-wrap { grid-template-columns: 1fr 1fr; }
-  }
-  @media (max-width: 700px) {
-    .bar-inner { height: auto; padding: 10px 14px; flex-wrap: wrap; }
-    .menu { order: 3; width: 100%; padding-top: 4px; }
-    .wrap { padding: 20px 14px 70px; }
-    .dash-aside, .charts-wrap { grid-template-columns: 1fr; }
-    .form-row { grid-template-columns: 1fr 1fr; }
-    .form-row .form-card:first-child { grid-column: 1 / -1; }
-    .habit-row, .task-row { flex-wrap: wrap; }
-    .habit-checks { width: 100%; justify-content: space-between; }
-    .day-letters { width: 100%; }
-    .day-letters span { width: auto; flex: 1; }
-    .block-note { display: none; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important; scroll-behavior: auto !important;
-    }
-  }
-</style>
-</head>
-<body>
-<a class="skip-link" href="#main">Skip to content</a>
-
-<header class="bar">
-  <div class="bar-inner">
-    <a class="brand" href="#dashboard" translate="no">gradualist</a>
-    <nav class="menu" aria-label="Main navigation">
-      <a class="nav-link active" href="#dashboard" data-view="dashboard">Dashboard</a>
-      <a class="nav-link" href="#calendar" data-view="calendar">Calendar</a>
-      <a class="nav-link" href="#habits" data-view="habits">Habits</a>
-      <a class="nav-link" href="#tasks" data-view="tasks">Tasks</a>
-      <a class="nav-link" href="#journal" data-view="journal">Journal</a>
-      <a class="nav-link" href="#settings" data-view="settings">Settings</a>
-    </nav>
-    <div class="bar-actions">
-      <button class="btn primary" id="openAdd" type="button">New task</button>
-      <button class="btn icon" id="themeBtn" type="button" aria-label="Toggle theme" title="Toggle theme">◐</button>
-    </div>
-  </div>
-</header>
-
-<main id="main" class="wrap">
-  <!-- Dashboard -->
-  <section id="view-dashboard" class="view active" aria-labelledby="dashTitle">
-    <div class="page-head">
-      <div>
-        <p class="eyebrow" id="todayDate"></p>
-        <h1 id="dashTitle">Good morning</h1>
-      </div>
-      <p class="page-lead">Your day, in one quiet place.</p>
-    </div>
-
-    <div class="stat-row" aria-label="Today at a glance">
-      <div class="stat" style="--stat-color: var(--terra)"><div class="v" id="statTasks">0</div><div class="l">Tasks today</div></div>
-      <div class="stat" style="--stat-color: var(--sage)"><div class="v" id="statDone">0</div><div class="l">Completed</div></div>
-      <div class="stat" style="--stat-color: var(--mauve)"><div class="v" id="statHabits">0</div><div class="l">Habits done</div></div>
-      <div class="stat" style="--stat-color: var(--amber)"><div class="v" id="statFocus">0 min</div><div class="l">Focus time</div></div>
-    </div>
-
-    <div class="dash-grid">
-      <div class="dash-main">
-        <section class="card" aria-labelledby="todayHeading">
-          <div class="card-head">
-            <h2 id="todayHeading">Today's time blocks</h2>
-            <button class="btn sm" type="button" onclick="app.openAddBlock()">+ Add block</button>
-          </div>
-          <div class="block-list" id="todayBlocks"></div>
-        </section>
-
-        <div class="charts-wrap">
-          <section class="chart-card" aria-labelledby="donutHeading">
-            <h3 id="donutHeading">Task completion</h3>
-            <svg class="donut" id="chartDonut" role="img" aria-label="Task completion"></svg>
-            <div class="chart-foot"><strong id="donutDetail">0 of 0</strong> tasks done</div>
-          </section>
-          <section class="chart-card" aria-labelledby="lineHeading">
-            <h3 id="lineHeading">Focus time · 7 days</h3>
-            <svg class="chart" id="chartLine" role="img" aria-label="Focus minutes over the last seven days"></svg>
-            <div class="chart-foot"><strong id="lineTotal">0 min</strong> this week</div>
-          </section>
-        </div>
-
-        <section class="card" aria-labelledby="dashHabitsHeading">
-          <div class="card-head">
-            <h2 id="dashHabitsHeading">Habits this week</h2>
-            <a class="card-hint" href="#habits">View all</a>
-          </div>
-          <div style="display:flex;justify-content:flex-end;padding-right:14px;margin-bottom:6px"><div class="day-letters" id="dashDayLetters" style="width:212px" aria-hidden="true"></div></div>
-          <div class="habit-list" id="dashHabits"></div>
-        </section>
-      </div>
-
-      <aside class="dash-aside" aria-label="Timer and quick journal">
-        <section class="card timer-card" aria-labelledby="timerHeading">
-          <div class="card-head"><h2 id="timerHeading">Focus timer</h2><span class="card-hint" id="timerSessions">0 sessions</span></div>
-          <div class="timer-wrap">
-            <svg class="timer-ring" viewBox="0 0 168 168" aria-hidden="true">
-              <circle class="track" cx="84" cy="84" r="72" fill="none" stroke-width="10"/>
-              <circle class="progress" id="timerArc" cx="84" cy="84" r="72" fill="none" stroke-width="10" stroke-linecap="round" transform="rotate(-90 84 84)"/>
-            </svg>
-            <div class="timer-center">
-              <div class="timer-time" id="timerTime">25:00</div>
-              <div class="timer-sub" id="timerModeLabel">Focus</div>
-            </div>
-          </div>
-          <div class="timer-modes" role="group" aria-label="Timer duration">
-            <button class="btn active" type="button" data-mode="focus" onclick="app.timerSetMode('focus')">25 min</button>
-            <button class="btn" type="button" data-mode="short" onclick="app.timerSetMode('short')">5 min</button>
-            <button class="btn" type="button" data-mode="long" onclick="app.timerSetMode('long')">15 min</button>
-          </div>
-          <div class="timer-controls">
-            <button class="btn primary" type="button" id="timerToggleBtn" onclick="app.timerToggle()">Start</button>
-            <button class="btn" type="button" onclick="app.timerReset()">Reset</button>
-          </div>
-        </section>
-
-        <section class="card" aria-labelledby="quickJournalHeading">
-          <div class="card-head"><h2 id="quickJournalHeading">Quick journal</h2><span class="card-hint" id="quickJournalDate"></span></div>
-          <div id="dashJournal" style="font-size:12.5px;color:var(--ink-soft);white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:12px;"></div>
-          <label for="dashJournalInput" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Today's note</label>
-          <textarea class="journal" id="dashJournalInput" style="min-height:110px" placeholder="A short note for today…" oninput="app.draftJournal(this.value)"></textarea>
-          <button class="btn sm" style="margin-top:10px" type="button" onclick="app.saveJournal()">Save note</button>
-        </section>
-      </aside>
-    </div>
-  </section>
-
-  <!-- Calendar -->
-  <section id="view-calendar" class="view" aria-labelledby="calTitle">
-    <div class="page-head"><div><p class="eyebrow">Schedule</p><h1 id="calTitle">Calendar</h1></div></div>
-    <div class="section-bar">
-      <div class="group">
-        <button class="btn sm" type="button" onclick="app.shiftWeek(-1)" aria-label="Previous week">Prev</button>
-        <div class="week-title" id="weekRange"></div>
-        <button class="btn sm" type="button" onclick="app.shiftWeek(1)" aria-label="Next week">Next</button>
-        <button class="btn sm subtle" type="button" onclick="app.goToday()">Today</button>
-      </div>
-      <button class="btn primary" type="button" onclick="app.openAddBlock()">+ Time block</button>
-    </div>
-    <div class="cal-scroll">
-      <div class="week-grid" id="weekGrid"></div>
-    </div>
-  </section>
-
-  <!-- Habits -->
-  <section id="view-habits" class="view" aria-labelledby="habitsTitle">
-    <div class="page-head">
-      <div><p class="eyebrow">Consistency</p><h1 id="habitsTitle">Habits</h1></div>
-      <button class="btn primary" type="button" onclick="app.openAddHabit()">+ Habit</button>
-    </div>
-    <div class="card" style="padding:0 20px;">
-      <div class="day-letters" id="habitDayLetters" style="margin:18px 0 6px 36px;width:212px;" aria-hidden="true"></div>
-      <div id="habitList" class="habit-list" style="padding-bottom:18px"></div>
-    </div>
-    <div class="card" style="margin-top:20px" aria-labelledby="habitChartHeading">
-      <div class="card-head"><h3 id="habitChartHeading">Weekly consistency</h3><span class="card-hint" id="habitChartSummary"></span></div>
-      <svg class="chart" id="chartHabitBar" role="img" aria-label="Habit check-ins this week"></svg>
-    </div>
-  </section>
-
-  <!-- Tasks -->
-  <section id="view-tasks" class="view" aria-labelledby="tasksTitle">
-    <div class="page-head">
-      <div><p class="eyebrow">Organize</p><h1 id="tasksTitle">Tasks</h1></div>
-      <button class="btn primary" type="button" onclick="app.openAddTask()">+ Task</button>
-    </div>
-    <div class="filters" role="group" aria-label="Filter tasks" style="margin-bottom:14px">
-      <button class="btn sm active" type="button" data-filter="all" onclick="app.filterTasks('all')">All</button>
-      <button class="btn sm" type="button" data-filter="active" onclick="app.filterTasks('active')">Active</button>
-      <button class="btn sm" type="button" data-filter="done" onclick="app.filterTasks('done')">Done</button>
-    </div>
-    <div id="taskList" class="task-list"></div>
-  </section>
-
-  <!-- Journal -->
-  <section id="view-journal" class="view" aria-labelledby="journalTitle">
-    <div class="page-head"><div><p class="eyebrow">Daily notes</p><h1 id="journalTitle">Journal</h1></div></div>
-    <div class="card">
-      <div class="card-head"><h2 id="journalDate"></h2></div>
-      <label for="journalInput" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Today's journal note</label>
-      <textarea class="journal" id="journalInput" placeholder="Write a short note for today…" oninput="app.draftJournal(this.value)"></textarea>
-      <button class="btn primary" style="margin-top:12px" type="button" onclick="app.saveJournal()">Save note</button>
-    </div>
-    <div class="card" style="margin-top:20px" aria-labelledby="recentHeading">
-      <div class="card-head"><h3 id="recentHeading">Recent entries</h3></div>
-      <div id="journalList"></div>
-    </div>
-  </section>
-
-  <!-- Settings -->
-  <section id="view-settings" class="view" aria-labelledby="settingsTitle">
-    <div class="page-head"><div><p class="eyebrow">Preferences</p><h1 id="settingsTitle">Settings</h1></div></div>
-    <div class="card">
-      <div class="setting">
-        <div><div class="l">Theme</div><div class="v" id="themeLabel">Cozy light</div></div>
-        <button class="btn" type="button" id="themeToggleBtn" onclick="app.toggleTheme()">Switch to dark</button>
-      </div>
-      <div class="setting">
-        <div><div class="l">Accent color</div><div class="v">Warm tones that stay quiet</div></div>
-        <div class="swatches" role="group" aria-label="Accent color">
-          <button class="swatch" type="button" data-accent="terracotta" style="background:#a85f3c" aria-label="Terracotta accent" aria-pressed="true" onclick="app.setAccent('terracotta')"></button>
-          <button class="swatch" type="button" data-accent="sage" style="background:#4f7566" aria-label="Sage accent" aria-pressed="false" onclick="app.setAccent('sage')"></button>
-          <button class="swatch" type="button" data-accent="mauve" style="background:#7b5f84" aria-label="Mauve accent" aria-pressed="false" onclick="app.setAccent('mauve')"></button>
-          <button class="swatch" type="button" data-accent="amber" style="background:#9c6b2f" aria-label="Amber accent" aria-pressed="false" onclick="app.setAccent('amber')"></button>
-        </div>
-      </div>
-      <div class="setting"><div class="l">Week starts on</div><div class="v">Monday</div></div>
-      <div class="setting"><div class="l">Storage</div><div class="v">Local to this browser</div></div>
-      <div class="setting">
-        <div><div class="l">Export data</div><div class="v">Download a JSON backup</div></div>
-        <button class="btn" type="button" onclick="app.exportData()">Download JSON</button>
-      </div>
-      <div class="setting">
-        <div><div class="l">Import data</div><div class="v">Replaces current data</div></div>
-        <input type="file" id="importFile" name="importFile" accept=".json,application/json" style="width:auto;font-size:11px" onchange="app.importData(this.files[0]);this.value=''">
-      </div>
-      <div class="setting">
-        <div><div class="l">Reset demo data</div><div class="v">Restore the example tasks, habits, and notes</div></div>
-        <button class="btn danger" type="button" onclick="app.resetDemo()">Reset demo</button>
-      </div>
-    </div>
-  </section>
-</main>
-
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-  <div class="modal-panel">
-    <button class="close-btn" type="button" onclick="app.closeModal()" aria-label="Close dialog">&#215;</button>
-    <h3 id="modalTitle">Add</h3>
-    <div id="modalBody"></div>
-    <div class="modal-actions">
-      <button class="btn" type="button" onclick="app.closeModal()">Cancel</button>
-      <button class="btn primary" type="button" id="modalSave">Save</button>
-    </div>
-  </div>
-</div>
-
+:root{--ink:#132238;--sub:#4d5a70;--panel:255,251,244;--line:#13223814;--r:20px;--op:.96;--fs:1;--acc:#c2410c;color-scheme:light}
+[data-s=night]{--ink:#eef3f8;--sub:#a7b3c4;--panel:15,23,38;--line:#ffffff17;--acc:#fb923c;color-scheme:dark}
+*{box-sizing:border-box;margin:0}
+html{font-size:calc(clamp(13px,.45vw + .5vh,20px)*var(--fs))}
+html,body{height:100%;overflow:hidden}
+body{font:500 1rem/1.45 'Plus Jakarta Sans','Segoe UI',sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+[dir=rtl] body{font-family:Amiri,serif;font-size:1.1rem}
+#sky,#bg,#bg>*{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+#sky{background:var(--sky,#0d2440)}#orb{position:absolute;width:3.4rem;height:3.4rem;border-radius:50%;background:#ffe7a0}[data-p=night] #orb{background:#dbe4ee}
+#bg.on:after{content:"";position:absolute;inset:0;background:#000;opacity:var(--dim,.22)}
+#nav{position:fixed;inset-block:.7rem 3.4rem;inset-inline-start:.7rem;width:5.4rem;display:flex;flex-direction:column;padding:.35rem;border-radius:var(--r);background:rgba(var(--panel),var(--op));overflow:auto}
+#nav button{flex:1 0 auto;border:0;background:none;color:var(--sub);border-radius:12px;padding:.25rem 0;display:grid;justify-items:center;align-content:center;font-weight:700;font-size:.66rem;line-height:1.3;font-family:inherit;cursor:pointer}
+#nav svg{width:1.2rem;height:1.2rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#nav [aria-current]{background:var(--ink);color:rgb(var(--panel))}
+#main{position:fixed;inset-block:.7rem 3.4rem;inset-inline:6.8rem .7rem;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr));grid-auto-rows:16%;grid-auto-flow:dense;gap:.7rem;overflow:auto}
+.p{background:rgba(var(--panel),var(--op));border-radius:var(--r);padding:.8rem 1rem;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:.45rem;box-shadow:0 10px 30px #0000001c}
+.p.g{color:#fff;background:linear-gradient(150deg,var(--a),var(--b));--sub:#ffffffd9;--line:#ffffff2b}
+.g ::placeholder{color:#fff}
+h2{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;font-size:1.02rem;font-weight:800}
+h2 small,.sub{color:var(--sub);font-weight:700;font-size:.78rem}
+.num{font-size:2.6rem;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+label{display:block;font-size:.8rem;font-weight:700}
+input,select,textarea{font:inherit;color:inherit;background:var(--line);border:0;border-radius:10px;padding:.35rem .6rem;min-width:0;width:100%}
+input[type=checkbox]{width:1.05rem;height:1.05rem;accent-color:var(--acc);flex:none}
+input[type=range],input[type=file]{padding:0;background:none}
+option{color:#000}textarea{flex:1;resize:none;min-height:3.5rem}
+.b{border:0;border-radius:99px;padding:.32rem .75rem;font-weight:700;font-size:.8rem;font-family:inherit;cursor:pointer;background:var(--ink);color:rgb(var(--panel))}
+.b.o{background:var(--line);color:inherit}.g .b{background:#fff;color:#132238}.g .b.o{background:#ffffff2b;color:#fff}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.r{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+ul{list-style:none;padding:0;display:grid;gap:.25rem}
+li label,.r label{display:flex;gap:.4rem;align-items:center;font-size:inherit;font-weight:500;cursor:pointer}
+.tl>li{display:grid;grid-template-columns:1fr auto;gap:.2rem;background:var(--line);border-radius:10px;padding:.4rem .5rem}
+.tl ul{grid-column:1/-1;padding-inline-start:1.5rem;font-size:.84rem}
+.done{text-decoration:line-through;opacity:.55}
+.x{border:0;background:none;color:var(--sub);cursor:pointer;font-size:1rem}
+table{width:100%;border-collapse:collapse;font-size:.86rem}td,th{padding:.22rem;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+a{color:inherit;font-weight:700}
+svg.c{width:100%;flex:1;min-height:0}
+canvas{width:100%;flex:1;min-height:0;touch-action:none;border-radius:12px;background:#060c1a}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto;grid-auto-rows:minmax(0,1fr);gap:.3rem;flex:1;min-height:0}
+.cal button{border:0;border-radius:10px;background:var(--line);color:inherit;font-weight:700;font-size:.8rem;font-family:inherit;text-align:start;padding:.3rem;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.cal i{font-style:normal;font-weight:500;font-size:.68rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-inline-start:3px solid var(--acc);padding-inline-start:.25rem}
+.cal .now{outline:2px solid var(--acc)}.cal .sel{background:var(--ink);color:rgb(var(--panel))}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(7rem,1fr));gap:.8rem}
+.tiles a{display:grid;justify-items:center;gap:.3rem;text-decoration:none;font-size:.78rem;text-align:center}
+.tiles b{width:3.6rem;height:3.6rem;border-radius:1.05rem;display:grid;place-items:center;color:#fff;font-size:1.1rem}
+.img{flex:1;min-height:0;border-radius:12px;background:var(--line) center/cover}
+#dock{position:fixed;z-index:3}#dock iframe{width:100%;height:100%;border:0;border-radius:14px}
+#zen{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:.8rem;color:#fff;text-align:center;padding:2rem;cursor:pointer;background:#00000030;text-shadow:0 2px 12px #0009}
+#zen[hidden]{display:none}#zen .num{font-size:9rem}.zen #main,.zen #nav,.zen #dock{visibility:hidden}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:#8885;border-radius:9px}
+#nav button:hover:not([aria-current]){background:var(--line)}.b:hover{filter:brightness(1.12)}.p{border-top:1px solid #ffffff3d}
+</style></head><body>
+<div id="sky" aria-hidden="true"><div id="orb"></div></div><div id="bg" aria-hidden="true"></div>
+<nav id="nav" aria-label="Menu"></nav><main id="main"></main><div id="dock"></div><div id="zen" hidden></div>
 <script>
-  const LS_KEY = 'gradualist_data';
-  const TIMER_PRESETS = { focus: 25 * 60, short: 5 * 60, long: 15 * 60 };
-  const TIMER_LABELS = { focus: 'Focus', short: 'Short break', long: 'Long break' };
-  const VIEWS = ['dashboard', 'calendar', 'habits', 'tasks', 'journal', 'settings'];
-
-  const app = {
-    state: {
-      seeded: false,
-      theme: 'light',
-      accent: 'terracotta',
-      tasks: [],
-      habits: [],
-      logs: [],
-      blocks: [],
-      notes: {},
-      weekOffset: 0,
-      taskFilter: 'all',
-      journalDraft: null,
-      currentView: 'dashboard',
-      timer: { mode: 'focus', seconds: 1500, running: false, sessions: 0 },
-    },
-
-    init() {
-      this.loadLocal();
-      this.seedIfEmpty();
-      this.bind();
-      this.readUrl(false);
-      this.renderTheme();
-      this.showView(this.state.currentView, false);
-      this.updateTimerUI();
-      this.startTimerTick();
-    },
-
-    bind() {
-      document.querySelectorAll('.nav-link').forEach(a => {
-        a.addEventListener('click', (e) => { e.preventDefault(); this.showView(a.dataset.view); });
-      });
-      document.getElementById('openAdd').addEventListener('click', () => this.openAddTask());
-      document.getElementById('themeBtn').addEventListener('click', () => this.toggleTheme());
-      document.getElementById('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') this.closeModal(); });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && document.getElementById('modal').classList.contains('open')) this.closeModal();
-      });
-      window.addEventListener('hashchange', () => this.readUrl(true));
-    },
-
-    loadLocal() {
-      const raw = localStorage.getItem(LS_KEY);
-      if (!raw) return;
-      try {
-        const p = JSON.parse(raw);
-        this.state.seeded = !!p.seeded;
-        this.state.theme = p.theme === 'dark' ? 'dark' : 'light';
-        this.state.accent = ['terracotta', 'sage', 'mauve', 'amber'].includes(p.accent) ? p.accent : 'terracotta';
-        this.state.tasks = Array.isArray(p.tasks) ? p.tasks : [];
-        this.state.habits = Array.isArray(p.habits) ? p.habits : [];
-        this.state.logs = Array.isArray(p.logs) ? p.logs : [];
-        this.state.blocks = Array.isArray(p.blocks) ? p.blocks : [];
-        this.state.notes = p.notes && typeof p.notes === 'object' ? p.notes : {};
-        if (p.timer && p.timer.sessions) this.state.timer.sessions = p.timer.sessions;
-      } catch (e) { /* ignore corrupt local data */ }
-    },
-
-    saveLocal() {
-      localStorage.setItem(LS_KEY, JSON.stringify({
-        seeded: true,
-        theme: this.state.theme,
-        accent: this.state.accent,
-        tasks: this.state.tasks,
-        habits: this.state.habits,
-        logs: this.state.logs,
-        blocks: this.state.blocks,
-        notes: this.state.notes,
-        timer: { sessions: this.state.timer.sessions },
-      }));
-    },
-
-    seedIfEmpty() {
-      if (this.state.seeded || this.state.tasks.length || this.state.habits.length) return;
-      const today = this.todayStr();
-      const tomorrow = this.fmtDate(this.addDays(new Date(), 1));
-      const days7 = this.lastNDays(7);
-
-      this.state.tasks = [
-        { id: 't1', title: 'Review morning notes', date: today, delegate: 'Me', priority: 'high', note: 'Check yesterday’s journal before planning the day.', done: false },
-        { id: 't2', title: 'Send weekly summary', date: today, delegate: 'Alex', priority: 'medium', note: 'Include the focus minutes and habit streaks.', done: true },
-        { id: 't3', title: 'Update habit tracker', date: today, delegate: 'Me', priority: 'low', note: '', done: false },
-        { id: 't4', title: 'Prepare sprint demo', date: tomorrow, delegate: 'Sam', priority: 'high', note: 'Share slides by noon.', done: false },
-        { id: 't5', title: 'Read design docs', date: null, delegate: 'Me', priority: 'medium', note: '', done: false },
-        { id: 't6', title: 'Organize reading list', date: today, delegate: 'Alex', priority: 'low', note: '', done: true },
-      ];
-
-      this.state.habits = [
-        { id: 'h1', name: 'Morning walk', schedule: 'daily', target: '5x / week', color: '#4f7566' },
-        { id: 'h2', name: 'Read 20 pages', schedule: 'daily', target: '7x / week', color: '#a85f3c' },
-        { id: 'h3', name: 'Deep work block', schedule: 'weekdays', target: '4x / week', color: '#7b5f84' },
-        { id: 'h4', name: 'Evening journal', schedule: 'daily', target: '6x / week', color: '#9c6b2f' },
-      ];
-
-      const logs = [];
-      for (let i = 0; i < 14; i++) {
-        const d = this.fmtDate(this.addDays(new Date(), -i));
-        this.state.habits.forEach((h, hi) => {
-          if ((i + hi * 2) % 7 !== 0 && (i * 3 + hi) % 11 !== 0) {
-            logs.push({ id: `l_${i}_${h.id}`, habit_id: h.id, date: d, done: true });
-          }
-        });
-      }
-      this.state.logs = logs;
-
-      const focusMins = [50, 90, 60, 120, 75, 45, 90];
-      const focusTitles = ['Reading', 'Deep work', 'Design review', 'Deep work', 'Writing', 'Planning', 'Deep work'];
-      this.state.blocks = days7.map((d, i) => ({
-        id: `bf_${i}`, title: focusTitles[i], date: d,
-        start: '09:00', end: this.addMinutesToTime('09:00', focusMins[i]),
-        block_type: 'focus', minutes: focusMins[i], note: i === 6 ? 'No notifications' : '',
-      }));
-      this.state.blocks.push(
-        { id: 'b1', title: 'Team sync', date: today, start: '11:00', end: '11:45', block_type: 'task', note: '', minutes: 45 },
-        { id: 'b2', title: 'Writing', date: today, start: '14:00', end: '15:30', block_type: 'task', note: 'Draft the weekly summary.', minutes: 90 },
-        { id: 'b3', title: 'Sprint demo prep', date: tomorrow, start: '10:00', end: '11:00', block_type: 'task', note: '', minutes: 60 }
-      );
-
-      this.state.notes[today] = { date: today, content: 'Felt focused this morning. The walk helped clear the head before deep work.\n\nTomorrow: finish the demo prep and send the summary by noon.' };
-      this.state.notes[this.fmtDate(this.addDays(new Date(), -1))] = { date: this.fmtDate(this.addDays(new Date(), -1)), content: 'A slower day. Kept the writing block short and left room to think.' };
-      this.state.notes[this.fmtDate(this.addDays(new Date(), -3))] = { date: this.fmtDate(this.addDays(new Date(), -3)), content: 'Good momentum on the reading habit. Two focused blocks before lunch.' };
-      this.saveLocal();
-    },
-
-    resetDemo() {
-      if (!confirm('Replace all current data with the example data?')) return;
-      localStorage.removeItem(LS_KEY);
-      this.state = {
-        seeded: false, theme: this.state.theme, accent: this.state.accent,
-        tasks: [], habits: [], logs: [], blocks: [], notes: {},
-        weekOffset: 0, taskFilter: 'all', journalDraft: null, currentView: 'dashboard',
-        timer: { mode: 'focus', seconds: 1500, running: false, sessions: 0 },
-      };
-      this.seedIfEmpty();
-      this.render();
-      this.toast('Demo data restored');
-    },
-
-    /* URL state */
-    readUrl(shouldRender) {
-      const raw = (location.hash || '').replace(/^#/, '');
-      const [viewPart, queryPart] = raw.split('?');
-      if (VIEWS.includes(viewPart)) this.state.currentView = viewPart;
-      const params = new URLSearchParams(queryPart || '');
-      const filter = params.get('filter');
-      if (['all', 'active', 'done'].includes(filter)) this.state.taskFilter = filter;
-      const week = Number(params.get('week'));
-      if (Number.isInteger(week) && Math.abs(week) < 520) this.state.weekOffset = week;
-      if (shouldRender) this.showView(this.state.currentView, false);
-    },
-
-    syncUrl() {
-      const q = new URLSearchParams();
-      if (this.state.currentView === 'tasks' && this.state.taskFilter !== 'all') q.set('filter', this.state.taskFilter);
-      if (this.state.currentView === 'calendar' && this.state.weekOffset) q.set('week', String(this.state.weekOffset));
-      const qs = q.toString();
-      history.replaceState(null, '', '#' + this.state.currentView + (qs ? '?' + qs : ''));
-    },
-
-    showView(name, updateHash = true) {
-      if (!VIEWS.includes(name)) name = 'dashboard';
-      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
-      document.querySelectorAll('.nav-link').forEach(a => {
-        const active = a.dataset.view === name;
-        a.classList.toggle('active', active);
-        if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-      });
-      this.state.currentView = name;
-      if (updateHash) this.syncUrl();
-      this.renderView(name);
-    },
-
-    renderView(name) {
-      if (name === 'dashboard') this.renderDashboard();
-      if (name === 'calendar') this.renderCalendar();
-      if (name === 'habits') this.renderHabits();
-      if (name === 'tasks') this.renderTasks();
-      if (name === 'journal') this.renderJournal();
-      if (name === 'settings') this.renderSettings();
-    },
-
-    render() {
-      this.renderTheme();
-      this.renderView(this.state.currentView || 'dashboard');
-      this.updateTimerUI();
-    },
-
-    /* Theme and color */
-    toggleTheme() {
-      this.state.theme = this.state.theme === 'dark' ? 'light' : 'dark';
-      this.renderTheme();
-      this.saveLocal();
-      this.render();
-      this.toast(this.state.theme === 'dark' ? 'Dark theme' : 'Light theme');
-    },
-
-    setAccent(accent) {
-      this.state.accent = accent;
-      this.renderTheme();
-      this.saveLocal();
-      this.render();
-      this.toast('Accent updated');
-    },
-
-    renderTheme() {
-      const root = document.documentElement;
-      root.dataset.theme = this.state.theme;
-      root.dataset.accent = this.state.accent;
-      const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', this.state.theme === 'dark' ? '#191614' : '#fdfaf6');
-      document.getElementById('themeBtn').setAttribute('aria-label', this.state.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
-      this.renderSettings();
-    },
-
-    renderSettings() {
-      const el = document.getElementById('themeLabel');
-      const btn = document.getElementById('themeToggleBtn');
-      if (!el || !btn) return;
-      const dark = this.state.theme === 'dark';
-      el.textContent = dark ? 'Cozy dark' : 'Cozy light';
-      btn.textContent = dark ? 'Switch to light' : 'Switch to dark';
-      document.querySelectorAll('.swatch').forEach(b => {
-        const active = b.dataset.accent === this.state.accent;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
-    },
-
-    accentColor() {
-      return getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#a85f3c';
-    },
-
-    isLightColor(hex) {
-      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '');
-      if (!m) return false;
-      const lum = 0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16);
-      return lum > 185;
-    },
-
-    /* Dashboard */
-    renderDashboard() {
-      const today = this.todayStr();
-      const hour = new Date().getHours();
-      document.getElementById('dashTitle').textContent = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-      document.getElementById('todayDate').textContent = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date());
-      document.getElementById('quickJournalDate').textContent = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(new Date());
-
-      const tasksToday = this.state.tasks.filter(t => (t.date || '') === today);
-      const doneToday = tasksToday.filter(t => t.done).length;
-      const habitLogsToday = this.getLogsFor(today).filter(l => l.done).length;
-      const focusToday = this.state.blocks.filter(b => (b.date || '') === today && b.block_type === 'focus').reduce((s, b) => s + (b.minutes || 0), 0);
-      const nf = new Intl.NumberFormat();
-
-      document.getElementById('statTasks').textContent = nf.format(tasksToday.length);
-      document.getElementById('statDone').textContent = nf.format(doneToday);
-      document.getElementById('statHabits').textContent = nf.format(habitLogsToday);
-      document.getElementById('statFocus').textContent = nf.format(focusToday) + ' min';
-
-      const todayBlocks = this.state.blocks.filter(b => (b.date || '') === today).sort((a, b) => (a.start || '') < (b.start || '') ? -1 : 1);
-      const bc = document.getElementById('todayBlocks');
-      bc.innerHTML = todayBlocks.length ? todayBlocks.map(b => `
-        <button class="block-row" type="button" onclick="app.openEditBlock('${b.id}')" aria-label="Edit ${this.escAttr(b.title)} from ${this.escAttr(b.start)} to ${this.escAttr(b.end)}">
-          <span class="block-time">${this.esc(b.start)}–${this.esc(b.end)}</span>
-          <span class="block-title">${this.esc(b.title)}</span>
-          ${b.note ? `<span class="block-note">${this.esc(b.note)}</span>` : ''}
-          <span class="pill ${this.esc(b.block_type || 'task')}">${this.esc(b.block_type || 'task')}</span>
-        </button>`).join('') : '<div class="empty-state">No time blocks for today yet.</div>';
-
-      const total = this.state.tasks.length;
-      const doneAll = this.state.tasks.filter(t => t.done).length;
-      const pct = total ? Math.round(doneAll / total * 100) : 0;
-      document.getElementById('donutDetail').textContent = `${nf.format(doneAll)} of ${nf.format(total)}`;
-      this.drawDonut('chartDonut', pct, this.accentColor());
-
-      const days7 = this.lastNDays(7);
-      const focusByDay = {};
-      days7.forEach(d => focusByDay[d] = 0);
-      this.state.blocks.forEach(b => {
-        if (b.block_type === 'focus' && b.date && focusByDay[b.date] !== undefined) focusByDay[b.date] += (b.minutes || 0);
-      });
-      const points = days7.map(d => focusByDay[d]);
-      const labels = days7.map(d => new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(new Date(d + 'T00:00:00')));
-      document.getElementById('lineTotal').textContent = nf.format(points.reduce((a, b) => a + b, 0)) + ' min';
-      this.drawLine('chartLine', points, labels, this.accentColor());
-
-      const weekDays = this.getWeekDays(new Date());
-      document.getElementById('dashDayLetters').innerHTML = this.dayLettersHtml(weekDays);
-      document.getElementById('dashHabits').innerHTML = this.state.habits.length
-        ? this.state.habits.map(h => this.habitRowHtml(h, weekDays, false)).join('')
-        : '<div class="empty-state">No habits yet.</div>';
-
-      const note = this.noteContent(this.state.notes[today]);
-      document.getElementById('dashJournal').textContent = note || 'No note for today yet.';
-      document.getElementById('dashJournalInput').value = this.state.journalDraft !== null ? this.state.journalDraft : note;
-    },
-
-    drawDonut(id, pct, color) {
-      const svg = document.getElementById(id);
-      const r = 44, c = 2 * Math.PI * r;
-      svg.setAttribute('viewBox', '0 0 120 120');
-      svg.setAttribute('aria-label', `Task completion: ${pct} percent`);
-      svg.innerHTML = `
-        <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--surface-3)" stroke-width="11"/>
-        <circle cx="60" cy="60" r="${r}" fill="none" stroke="${color}" stroke-width="11" stroke-linecap="round"
-          stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${(c * (1 - pct / 100)).toFixed(2)}" transform="rotate(-90 60 60)"/>
-        <text x="60" y="65" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">${pct}%</text>`;
-    },
-
-    drawLine(id, points, labels, color) {
-      const svg = document.getElementById(id);
-      const w = 320, h = 130, padL = 28, padR = 10, padT = 12, padB = 22;
-      const max = Math.max(...points, 30);
-      const x = i => padL + i * ((w - padL - padR) / Math.max(points.length - 1, 1));
-      const y = v => h - padB - (v / max) * (h - padT - padB);
-      const line = points.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-      const area = `${padL},${h - padB} ` + line + ` ${x(points.length - 1).toFixed(1)},${h - padB}`;
-      const gradId = id + 'Grad';
-      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-      svg.setAttribute('aria-label', `Focus minutes over seven days, total ${points.reduce((a, b) => a + b, 0)} minutes`);
-      svg.innerHTML = `
-        <defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${color}" stop-opacity="0.26"/>
-          <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
-        </linearGradient></defs>
-        ${[0, 0.5, 1].map(f => {
-          const gy = y(max * f);
-          return `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${w - padR}" y2="${gy.toFixed(1)}" stroke="var(--border)" stroke-width="1"/>
-            <text x="${padL - 6}" y="${(gy + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="var(--ink-faint)">${Math.round(max * f)}</text>`;
-        }).join('')}
-        <polygon points="${area}" fill="url(#${gradId})"/>
-        <polyline points="${line}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-        ${points.map((v, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3.2" fill="var(--surface)" stroke="${color}" stroke-width="2"><title>${this.escAttr(labels[i])}: ${v} min</title></circle>`).join('')}
-        ${labels.map((l, i) => `<text x="${x(i).toFixed(1)}" y="${h - 5}" text-anchor="middle" font-size="9" fill="var(--ink-faint)">${this.esc(l)}</text>`).join('')}`;
-    },
-
-    /* Calendar */
-    renderCalendar() {
-      const monday = this.getMondayOffset(this.state.weekOffset || 0);
-      const days = Array.from({ length: 7 }, (_, i) => this.addDays(monday, i));
-      const today = this.todayStr();
-      const wdShort = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
-      const fmt = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
-      const sameYear = days[0].getFullYear() === days[6].getFullYear();
-      document.getElementById('weekRange').textContent = sameYear
-        ? `${fmt.format(days[0])} – ${fmt.format(days[6])}`
-        : `${fmt.format(days[0])} ${days[0].getFullYear()} – ${fmt.format(days[6])} ${days[6].getFullYear()}`;
-
-      let html = '<div class="week-head week-gutter" aria-hidden="true"></div>';
-      days.forEach(d => {
-        const isToday = this.fmtDate(d) === today;
-        html += `<div class="week-head ${isToday ? 'today' : ''}">${this.esc(wdShort.format(d))}<span class="dnum">${d.getDate()}</span></div>`;
-      });
-      html += '<div class="week-gutter" aria-hidden="true"></div>';
-      days.forEach(d => {
-        const ds = this.fmtDate(d), isToday = ds === today;
-        const dayBlocks = (this.state.blocks || []).filter(b => b.date === ds).sort((a, b) => (a.start || '') < (b.start || '') ? -1 : 1);
-        const blocksHtml = dayBlocks.map(b => `
-          <button class="day-block ${this.esc(b.block_type || 'task')}" type="button" onclick="app.openEditBlock('${b.id}')"
-            aria-label="Edit ${this.escAttr(b.title)}, ${this.escAttr(b.start)} to ${this.escAttr(b.end)}">
-            <span class="t">${this.esc(b.title)}</span><span class="d">${this.esc(b.start)}&ndash;${this.esc(b.end)}</span>
-          </button>`).join('');
-        html += `<div class="day-col ${isToday ? 'today' : ''}">${blocksHtml}<button class="btn sm subtle day-add" type="button" onclick="app.openAddBlock('${ds}')" aria-label="Add block on ${this.escAttr(ds)}">+ Block</button></div>`;
-      });
-      document.getElementById('weekGrid').innerHTML = html;
-    },
-
-    shiftWeek(offset) { this.state.weekOffset += offset; this.syncUrl(); this.renderCalendar(); },
-    goToday() { this.state.weekOffset = 0; this.showView('calendar'); },
-
-    /* Habits */
-    dayLettersHtml(weekDays) {
-      const wd = new Intl.DateTimeFormat(undefined, { weekday: 'narrow' });
-      return weekDays.map(d => `<span>${this.esc(wd.format(new Date(d + 'T00:00:00')))}</span>`).join('');
-    },
-
-    habitRowHtml(h, weekDays, withActions) {
-      const color = h.color || this.accentColor();
-      const light = this.isLightColor(color) ? ' light-check' : '';
-      const doneCount = weekDays.reduce((s, d) => s + (this.state.logs.some(l => l.habit_id === h.id && l.date === d && l.done) ? 1 : 0), 0);
-      const checks = weekDays.map(d => {
-        const done = this.state.logs.some(l => l.habit_id === h.id && l.date === d && l.done);
-        const label = `${done ? 'Mark incomplete' : 'Mark complete'}: ${h.name} on ${this.friendlyDate(d)}`;
-        return `<button class="check-btn ${done ? 'done' + light : ''}" type="button" style="--habit-color:${color}"
-          aria-pressed="${done ? 'true' : 'false'}" aria-label="${this.escAttr(label)}"
-          onclick="app.toggleLog('${h.id}', '${d}')">${done ? '&#10003;' : ''}</button>`;
-      }).join('');
-      return `<div class="habit-row">
-        <span class="habit-dot" style="background:${color}" aria-hidden="true"></span>
-        <div class="habit-info">
-          <div class="habit-name">${this.esc(h.name)}</div>
-          <div class="habit-sched"><span>${this.esc(h.schedule || 'daily')}</span>${h.target ? `<span>${this.esc(h.target)}</span>` : ''}<span>${doneCount}/${weekDays.length} this week</span></div>
-        </div>
-        <div class="habit-checks">${checks}</div>
-        ${withActions ? `<div class="task-actions">
-          <button class="btn sm" type="button" onclick="app.openEditHabit('${h.id}')" aria-label="Edit habit ${this.escAttr(h.name)}">Edit</button>
-          <button class="btn sm danger" type="button" onclick="app.deleteHabit('${h.id}')" aria-label="Remove habit ${this.escAttr(h.name)}">Remove</button>
-        </div>` : ''}
-      </div>`;
-    },
-
-    renderHabits() {
-      const weekDays = this.getWeekDays(new Date());
-      document.getElementById('habitDayLetters').innerHTML = this.dayLettersHtml(weekDays);
-      const list = document.getElementById('habitList');
-      list.innerHTML = this.state.habits.length
-        ? this.state.habits.map(h => this.habitRowHtml(h, weekDays, true)).join('')
-        : '<div class="empty-state">No habits yet. Add your first habit.</div>';
-      this.renderHabitChart(weekDays);
-    },
-
-    renderHabitChart(weekDays) {
-      const svg = document.getElementById('chartHabitBar');
-      const data = this.state.habits.map(h => ({
-        v: weekDays.reduce((s, d) => s + (this.state.logs.some(l => l.habit_id === h.id && l.date === d && l.done) ? 1 : 0), 0),
-        l: h.name, color: h.color || this.accentColor(),
-      }));
-      const total = data.reduce((s, d) => s + d.v, 0);
-      const maxPossible = Math.max(data.length * 7, 1);
-      document.getElementById('habitChartSummary').textContent = `${total} of ${maxPossible} check-ins`;
-      const w = 360, h = 140, padL = 22, padR = 8, padT = 16, padB = 34;
-      const max = Math.max(...data.map(d => d.v), 7);
-      const slot = (w - padL - padR) / Math.max(data.length, 1);
-      const barW = Math.min(42, slot * 0.56);
-      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-      svg.setAttribute('aria-label', `Weekly habit consistency: ${total} of ${maxPossible} check-ins`);
-      svg.innerHTML = `
-        <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="var(--border)" stroke-width="1"/>
-        ${data.map((d, i) => {
-          const x = padL + i * slot + (slot - barW) / 2;
-          const bh = Math.max(2, (d.v / max) * (h - padT - padB));
-          const y = h - padB - bh;
-          const short = d.l.length > 13 ? d.l.slice(0, 12) + '…' : d.l;
-          return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${d.color}">
-              <title>${this.escAttr(d.l)}: ${d.v} of 7 days</title></rect>
-            <text x="${(x + barW / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">${d.v}</text>
-            <text x="${(x + barW / 2).toFixed(1)}" y="${h - 10}" text-anchor="middle" font-size="9" fill="var(--ink-soft)">${this.esc(short)}</text>`;
-        }).join('')}`;
-    },
-
-    /* Tasks */
-    renderTasks() {
-      const nf = new Intl.NumberFormat();
-      const counts = {
-        all: this.state.tasks.length,
-        active: this.state.tasks.filter(t => !t.done).length,
-        done: this.state.tasks.filter(t => t.done).length,
-      };
-      document.querySelectorAll('[data-filter]').forEach(b => {
-        const f = b.dataset.filter;
-        b.classList.toggle('active', f === this.state.taskFilter);
-        b.textContent = f.charAt(0).toUpperCase() + f.slice(1) + ' (' + nf.format(counts[f]) + ')';
-        b.setAttribute('aria-pressed', f === this.state.taskFilter ? 'true' : 'false');
-      });
-      let tasks = [...(this.state.tasks || [])];
-      if (this.state.taskFilter === 'active') tasks = tasks.filter(t => !t.done);
-      if (this.state.taskFilter === 'done') tasks = tasks.filter(t => t.done);
-      tasks.sort((a, b) => (a.date || '9999') < (b.date || '9999') ? -1 : (a.date || '9999') > (b.date || '9999') ? 1 : 0);
-
-      const list = document.getElementById('taskList');
-      list.innerHTML = tasks.length ? tasks.map(t => {
-        const due = t.date ? `Due ${this.friendlyDate(t.date)}` : 'Unscheduled';
-        return `<div class="task-row ${t.done ? 'done' : ''}">
-          <button class="check-btn task-check ${t.done ? 'done' : ''}" type="button"
-            aria-pressed="${t.done ? 'true' : 'false'}" aria-label="${t.done ? 'Mark incomplete' : 'Mark complete'}: ${this.escAttr(t.title)}"
-            onclick="app.toggleTask('${t.id}')">${t.done ? '&#10003;' : ''}</button>
-          <div class="task-main">
-            <div class="task-title">${this.esc(t.title)}</div>
-            <div class="task-meta">
-              <span class="pill medium">Delegate: ${this.esc(t.delegate || '—')}</span>
-              <span>${this.esc(due)}</span>
-              <span class="pill ${this.esc(t.priority || 'medium')}">${this.esc(t.priority || 'medium')}</span>
-            </div>
-            ${t.note ? `<div class="task-note">${this.esc(t.note)}</div>` : ''}
-          </div>
-          <div class="task-actions">
-            <button class="btn sm" type="button" onclick="app.openEditTask('${t.id}')" aria-label="Edit task ${this.escAttr(t.title)}">Edit</button>
-            <button class="btn sm danger" type="button" onclick="app.deleteTask('${t.id}')" aria-label="Delete task ${this.escAttr(t.title)}">Delete</button>
-          </div>
-        </div>`;
-      }).join('') : '<div class="card empty-state">No tasks in this view.</div>';
-    },
-
-    filterTasks(f) { this.state.taskFilter = f; this.syncUrl(); this.renderTasks(); },
-
-    /* Journal */
-    noteContent(note) { return typeof note === 'string' ? note : (note && note.content) || ''; },
-
-    renderJournal() {
-      const today = this.todayStr();
-      document.getElementById('journalDate').textContent = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date());
-      const note = this.noteContent(this.state.notes[today]);
-      document.getElementById('journalInput').value = this.state.journalDraft !== null ? this.state.journalDraft : note;
-      const entries = Object.entries(this.state.notes || {}).sort((a, b) => a[0] < b[0] ? 1 : -1).slice(0, 10);
-      document.getElementById('journalList').innerHTML = entries.length
-        ? entries.map(([d, c]) => `<div class="journal-entry"><span class="d">${this.esc(this.friendlyDate(d))}</span><p>${this.esc(this.noteContent(c) || 'Empty note')}</p></div>`).join('')
-        : '<div class="empty-state">No entries yet.</div>';
-    },
-
-    draftJournal(v) { this.state.journalDraft = v; },
-    saveJournal() {
-      const today = this.todayStr();
-      const active = document.querySelector('.view.active');
-      const el = active && active.id === 'view-dashboard' ? document.getElementById('dashJournalInput') : document.getElementById('journalInput');
-      const val = el ? el.value : (this.state.journalDraft || '');
-      this.state.notes[today] = { date: today, content: val };
-      this.state.journalDraft = val;
-      this.saveLocal();
-      this.render();
-      this.toast('Note saved');
-    },
-
-    /* Timer */
-    startTimerTick() {
-      setInterval(() => {
-        const t = this.state.timer;
-        if (!t.running) return;
-        t.seconds = Math.max(0, t.seconds - 1);
-        if (t.seconds === 0) {
-          t.running = false;
-          t.sessions += 1;
-          this.saveLocal();
-          this.toast(`${TIMER_LABELS[t.mode]} complete. Take a breath.`);
-        }
-        this.updateTimerUI();
-      }, 1000);
-    },
-
-    updateTimerUI() {
-      const t = this.state.timer;
-      const total = TIMER_PRESETS[t.mode] || 1500;
-      const m = String(Math.floor(t.seconds / 60)).padStart(2, '0');
-      const s = String(t.seconds % 60).padStart(2, '0');
-      document.getElementById('timerTime').textContent = m + ':' + s;
-      document.getElementById('timerModeLabel').textContent = TIMER_LABELS[t.mode] || 'Focus';
-      document.getElementById('timerToggleBtn').textContent = t.running ? 'Pause' : 'Start';
-      document.getElementById('timerSessions').textContent = `${new Intl.NumberFormat().format(t.sessions)} session${t.sessions === 1 ? '' : 's'}`;
-      document.querySelectorAll('.timer-modes .btn').forEach(b => b.classList.toggle('active', b.dataset.mode === t.mode));
-      const c = 2 * Math.PI * 72;
-      const arc = document.getElementById('timerArc');
-      arc.setAttribute('stroke-dasharray', c.toFixed(2));
-      arc.setAttribute('stroke-dashoffset', (c * (1 - t.seconds / total)).toFixed(2));
-    },
-
-    timerToggle() { this.state.timer.running = !this.state.timer.running; this.updateTimerUI(); },
-    timerReset() { this.state.timer.running = false; this.state.timer.seconds = TIMER_PRESETS[this.state.timer.mode] || 1500; this.updateTimerUI(); },
-    timerSetMode(mode) {
-      if (!TIMER_PRESETS[mode]) return;
-      this.state.timer.mode = mode;
-      this.state.timer.running = false;
-      this.state.timer.seconds = TIMER_PRESETS[mode];
-      this.updateTimerUI();
-    },
-
-    /* Modal helpers */
-    openModal(title, bodyHtml, onSave) {
-      this._lastFocus = document.activeElement;
-      document.getElementById('modalTitle').textContent = title;
-      document.getElementById('modalBody').innerHTML = bodyHtml;
-      document.getElementById('modalSave').onclick = onSave;
-      document.getElementById('modal').classList.add('open');
-      const first = document.querySelector('#modalBody input, #modalBody select, #modalBody textarea');
-      if (first) first.focus();
-    },
-    closeModal() {
-      document.getElementById('modal').classList.remove('open');
-      if (this._lastFocus && typeof this._lastFocus.focus === 'function') this._lastFocus.focus();
-    },
-    fieldError(id, msg) {
-      const el = document.getElementById(id);
-      if (el) el.textContent = msg || '';
-    },
-
-    openAddTask(prefillDate) { this.modalTask(null, prefillDate); },
-    openEditTask(id) { const t = this.state.tasks.find(x => x.id === id); if (t) this.modalTask(t); },
-    modalTask(t, prefillDate) {
-      const isEdit = !!t;
-      this.openModal(isEdit ? 'Edit task' : 'New task', `
-        <div class="form-card">
-          <label for="mTaskTitle">Title</label>
-          <input id="mTaskTitle" name="title" type="text" autocomplete="off" placeholder="Review morning notes…" value="${this.escAttr(t ? t.title : '')}">
-          <p class="field-error" id="errTaskTitle" role="alert"></p>
-        </div>
-        <div class="form-row">
-          <div class="form-card"><label for="mTaskDate">Date</label><input id="mTaskDate" name="date" type="date" value="${t && t.date ? this.escAttr(t.date) : (prefillDate ? this.escAttr(prefillDate) : '')}"></div>
-          <div class="form-card"><label for="mTaskDelegate">Delegate to</label><input id="mTaskDelegate" name="delegate" type="text" autocomplete="off" placeholder="e.g. Alex…" value="${this.escAttr(t ? t.delegate : '')}"></div>
-          <div class="form-card"><label for="mTaskPriority">Priority</label><select id="mTaskPriority" name="priority"><option value="low">low</option><option value="medium">medium</option><option value="high">high</option></select></div>
-        </div>
-        <div class="form-card"><label for="mTaskNote">Note</label><textarea id="mTaskNote" name="note" rows="3" placeholder="A short note…">${this.esc(t ? t.note : '')}</textarea></div>
-      `, () => {
-        const titleEl = document.getElementById('mTaskTitle');
-        const title = titleEl.value.trim();
-        if (!title) { this.fieldError('errTaskTitle', 'Enter a task title.'); titleEl.focus(); return; }
-        const task = {
-          id: t ? t.id : 't_' + Date.now(),
-          title,
-          date: document.getElementById('mTaskDate').value || undefined,
-          delegate: document.getElementById('mTaskDelegate').value.trim() || undefined,
-          priority: document.getElementById('mTaskPriority').value || 'medium',
-          note: document.getElementById('mTaskNote').value.trim() || undefined,
-          done: t ? t.done : false,
-        };
-        if (!t) this.state.tasks.push(task); else Object.assign(t, task);
-        this.saveLocal(); this.closeModal(); this.render();
-        this.toast(isEdit ? 'Task updated' : 'Task added');
-      });
-      if (t) document.getElementById('mTaskPriority').value = t.priority || 'medium';
-    },
-
-    toggleTask(id) {
-      const t = this.state.tasks.find(x => x.id === id);
-      if (!t) return;
-      t.done = !t.done;
-      this.saveLocal(); this.render();
-    },
-
-    deleteTask(id) {
-      const idx = this.state.tasks.findIndex(x => x.id === id);
-      if (idx < 0) return;
-      const [item] = this.state.tasks.splice(idx, 1);
-      this.saveLocal(); this.render();
-      this.toast('Task deleted', () => {
-        this.state.tasks.splice(Math.min(idx, this.state.tasks.length), 0, item);
-        this.saveLocal(); this.render(); this.toast('Task restored');
-      });
-    },
-
-    openAddHabit() { this.modalHabit(null); },
-    openEditHabit(id) { const h = this.state.habits.find(x => x.id === id); if (h) this.modalHabit(h); },
-    modalHabit(h) {
-      const isEdit = !!h;
-      this.openModal(isEdit ? 'Edit habit' : 'New habit', `
-        <div class="form-card">
-          <label for="mHabitName">Name</label>
-          <input id="mHabitName" name="name" type="text" autocomplete="off" placeholder="Morning walk…" value="${this.escAttr(h ? h.name : '')}">
-          <p class="field-error" id="errHabitName" role="alert"></p>
-        </div>
-        <div class="form-row">
-          <div class="form-card"><label for="mHabitSchedule">Schedule</label><select id="mHabitSchedule" name="schedule"><option>daily</option><option>weekdays</option><option>weekends</option><option>custom</option></select></div>
-          <div class="form-card"><label for="mHabitTarget">Target</label><input id="mHabitTarget" name="target" type="text" autocomplete="off" placeholder="e.g. 5x / week…" value="${this.escAttr(h ? h.target : '')}"></div>
-          <div class="form-card"><label for="mHabitColor">Color</label><input id="mHabitColor" name="color" type="color" value="${h && h.color ? this.escAttr(h.color) : '#a85f3c'}" style="height:38px;padding:4px"></div>
-        </div>
-      `, () => {
-        const nameEl = document.getElementById('mHabitName');
-        const name = nameEl.value.trim();
-        if (!name) { this.fieldError('errHabitName', 'Enter a habit name.'); nameEl.focus(); return; }
-        const habit = {
-          id: h ? h.id : 'h_' + Date.now(),
-          name,
-          schedule: document.getElementById('mHabitSchedule').value || 'daily',
-          target: document.getElementById('mHabitTarget').value.trim() || undefined,
-          color: document.getElementById('mHabitColor').value || '#a85f3c',
-        };
-        if (!h) this.state.habits.push(habit); else Object.assign(h, habit);
-        this.saveLocal(); this.closeModal(); this.render();
-        this.toast(isEdit ? 'Habit updated' : 'Habit added');
-      });
-      if (h) document.getElementById('mHabitSchedule').value = h.schedule || 'daily';
-    },
-
-    deleteHabit(id) {
-      const idx = this.state.habits.findIndex(x => x.id === id);
-      if (idx < 0) return;
-      const [item] = this.state.habits.splice(idx, 1);
-      const removedLogs = this.state.logs.filter(l => l.habit_id === id);
-      this.state.logs = this.state.logs.filter(l => l.habit_id !== id);
-      this.saveLocal(); this.render();
-      this.toast('Habit removed', () => {
-        this.state.habits.splice(Math.min(idx, this.state.habits.length), 0, item);
-        this.state.logs = this.state.logs.concat(removedLogs);
-        this.saveLocal(); this.render(); this.toast('Habit restored');
-      });
-    },
-
-    toggleLog(habitId, date) {
-      const idx = this.state.logs.findIndex(l => l.habit_id === habitId && l.date === date);
-      if (idx >= 0) this.state.logs.splice(idx, 1);
-      else this.state.logs.push({ id: 'log_' + Date.now(), habit_id: habitId, date, done: true });
-      this.saveLocal();
-      this.renderView(this.state.currentView);
-    },
-
-    openAddBlock(prefillDate) { this.modalBlock(null, prefillDate); },
-    openEditBlock(id) { const b = this.state.blocks.find(x => x.id === id); if (b) this.modalBlock(b); },
-    modalBlock(b, prefillDate) {
-      const isEdit = !!b;
-      this.openModal(isEdit ? 'Edit time block' : 'New time block', `
-        <div class="form-card">
-          <label for="mBlockTitle">Title</label>
-          <input id="mBlockTitle" name="title" type="text" autocomplete="off" placeholder="Deep work…" value="${this.escAttr(b ? b.title : '')}">
-          <p class="field-error" id="errBlockTitle" role="alert"></p>
-        </div>
-        <div class="form-row">
-          <div class="form-card"><label for="mBlockDate">Date</label><input id="mBlockDate" name="date" type="date" value="${b && b.date ? this.escAttr(b.date) : (prefillDate ? this.escAttr(prefillDate) : this.todayStr())}"></div>
-          <div class="form-card"><label for="mBlockStart">Start</label><input id="mBlockStart" name="start" type="time" value="${b ? this.escAttr(b.start) : '09:00'}"></div>
-          <div class="form-card"><label for="mBlockEnd">End</label><input id="mBlockEnd" name="end" type="time" value="${b ? this.escAttr(b.end) : '10:00'}"></div>
-        </div>
-        <div class="form-card"><label for="mBlockType">Type</label><select id="mBlockType" name="type"><option value="task">task</option><option value="focus">focus</option><option value="habit">habit</option></select></div>
-        <div class="form-card"><label for="mBlockNote">Note</label><textarea id="mBlockNote" name="note" rows="2" placeholder="Optional note…">${this.esc(b ? b.note : '')}</textarea></div>
-        ${isEdit ? `<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)"><button class="btn sm danger" type="button" onclick="app.removeBlock('${b.id}')">Delete block</button></div>` : ''}
-      `, () => {
-        const titleEl = document.getElementById('mBlockTitle');
-        const title = titleEl.value.trim();
-        if (!title) { this.fieldError('errBlockTitle', 'Enter a block title.'); titleEl.focus(); return; }
-        const start = document.getElementById('mBlockStart').value || '09:00';
-        const end = document.getElementById('mBlockEnd').value || '10:00';
-        const block = {
-          id: b ? b.id : 'b_' + Date.now(),
-          title,
-          date: document.getElementById('mBlockDate').value || this.todayStr(),
-          start, end,
-          block_type: document.getElementById('mBlockType').value || 'task',
-          note: document.getElementById('mBlockNote').value.trim() || undefined,
-          minutes: this.minutesBetween(start, end),
-        };
-        if (!b) this.state.blocks.push(block); else Object.assign(b, block);
-        this.saveLocal(); this.closeModal(); this.render();
-        this.toast(isEdit ? 'Block updated' : 'Block added');
-      });
-      if (b) document.getElementById('mBlockType').value = b.block_type || 'task';
-    },
-
-    removeBlock(id) { this.closeModal(); this.deleteBlock(id); },
-
-    deleteBlock(id) {
-      const idx = this.state.blocks.findIndex(x => x.id === id);
-      if (idx < 0) return;
-      const [item] = this.state.blocks.splice(idx, 1);
-      this.saveLocal(); this.render();
-      this.toast('Block deleted', () => {
-        this.state.blocks.splice(Math.min(idx, this.state.blocks.length), 0, item);
-        this.saveLocal(); this.render(); this.toast('Block restored');
-      });
-    },
-
-    minutesBetween(start, end) {
-      const s = start.split(':').map(Number), e = end.split(':').map(Number);
-      return Math.max(0, (e[0] * 60 + e[1]) - (s[0] * 60 + s[1]));
-    },
-
-    addMinutesToTime(time, mins) {
-      const [h, m] = time.split(':').map(Number);
-      const total = h * 60 + m + mins;
-      return String(Math.floor(total / 60) % 24).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
-    },
-
-    /* Data */
-    exportData() {
-      const blob = new Blob([JSON.stringify({
-        seeded: true, theme: this.state.theme, accent: this.state.accent,
-        tasks: this.state.tasks, habits: this.state.habits, logs: this.state.logs,
-        blocks: this.state.blocks, notes: this.state.notes,
-      }, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url; a.download = 'gradualist-export.json'; a.click();
-      URL.revokeObjectURL(url);
-      this.toast('Exported JSON');
-    },
-
-    importData(file) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const p = JSON.parse(e.target.result);
-          if (!p || typeof p !== 'object') throw new Error('Invalid');
-          if (!confirm('Replace all current data with the imported file?')) return;
-          this.state.tasks = Array.isArray(p.tasks) ? p.tasks : [];
-          this.state.habits = Array.isArray(p.habits) ? p.habits : [];
-          this.state.logs = Array.isArray(p.logs) ? p.logs : [];
-          this.state.blocks = Array.isArray(p.blocks) ? p.blocks : [];
-          this.state.notes = p.notes && typeof p.notes === 'object' ? p.notes : {};
-          this.state.seeded = true;
-          if (p.theme === 'dark' || p.theme === 'light') this.state.theme = p.theme;
-          if (['terracotta', 'sage', 'mauve', 'amber'].includes(p.accent)) this.state.accent = p.accent;
-          this.state.journalDraft = null;
-          this.saveLocal(); this.render(); this.toast('Data imported');
-        } catch (err) { alert('Invalid JSON file. Choose a gradualist export.'); }
-      };
-      reader.readAsText(file);
-    },
-
-    /* Utilities */
-    esc(s) {
-      if (s == null) return '';
-      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-    },
-    escAttr(s) { return this.esc(s); },
-    todayStr() { return this.fmtDate(new Date()); },
-    fmtDate(d) {
-      const date = d instanceof Date ? d : new Date(d);
-      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-    },
-    addDays(d, days) { const r = new Date(d); r.setDate(r.getDate() + days); return r; },
-    friendlyDate(iso) {
-      if (!iso) return '';
-      return new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(iso + 'T00:00:00'));
-    },
-    lastNDays(n) { return Array.from({ length: n }, (_, i) => this.fmtDate(this.addDays(new Date(), -(n - 1 - i)))); },
-    getMondayOffset(offset) {
-      const now = new Date(), day = now.getDay();
-      const monday = new Date(now);
-      monday.setDate(now.getDate() - (day === 0 ? 6 : day - 1));
-      monday.setHours(0, 0, 0, 0);
-      monday.setDate(monday.getDate() + offset * 7);
-      return monday;
-    },
-    getWeekDays(date) {
-      const d = new Date(date), day = d.getDay();
-      const monday = new Date(d);
-      monday.setDate(d.getDate() - (day === 0 ? 6 : day - 1));
-      return Array.from({ length: 7 }, (_, i) => this.fmtDate(this.addDays(monday, i)));
-    },
-    getLogsFor(date) { return (this.state.logs || []).filter(l => l.date === date); },
-    toast(msg, undoFn) {
-      const t = document.getElementById('toast');
-      clearTimeout(this._toastTimer);
-      t.textContent = '';
-      const span = document.createElement('span');
-      span.textContent = msg;
-      t.appendChild(span);
-      if (undoFn) {
-        const btn = document.createElement('button');
-        btn.type = 'button'; btn.className = 'toast-action'; btn.textContent = 'Undo';
-        btn.addEventListener('click', () => { undoFn(); t.classList.remove('show'); });
-        t.appendChild(btn);
-      }
-      t.classList.add('show');
-      this._toastTimer = setTimeout(() => t.classList.remove('show'), undoFn ? 5000 : 2400);
-    },
-  };
-
-  app.init();
-</script>
-</body>
-</html>
+const $=s=>document.querySelector(s),K='rihlah.v1',WEB=location.protocol.startsWith('http');
+const COL=['#c2410c','#0f766e','#1d4ed8','#be123c','#15803d','#a16207'];
+const T={};`home|Beranda|Home|الرئيسية
+plan|Jadwal|Schedule|الجدول
+osn|OSN|OSN|الأولمبياد
+deen|Ibadah|Worship|العبادة
+lang|Bahasa|Languages|اللغات
+life|Diri|Life|حياتي
+money|Uang|Money|المال
+brain|Neuron|Neuron|العقل
+ai|Asisten|Assistant|المساعد
+me|Profil|Profile|الملف
+score|Skor hari ini|Today’s score|نتيجة اليوم
+tasks|Misi hari ini|Today’s missions|مهام اليوم
+weather|Waktu & cuaca|Time & weather|الوقت والطقس
+prayer|Sholat|Prayers|الصلاة
+wheel|Roda hidup|Life wheel|عجلة الحياة
+focus|Taman fokus|Focus garden|التركيز
+quote|Hikmah|Wisdom|حكمة
+heat|Jejak harian|Daily marks|أثر الأيام
+routine|Rutinitas|Routine|الروتين
+edit|Ubah rutinitas|Edit routine|تعديل الروتين
+oplan|Rencana OSN|OSN plan|خطة الأولمبياد
+cal|Kalender|Calendar|التقويم
+topics|Penguasaan materi|Topic mastery|إتقان المواد
+map|Peta materi|Topic map|خريطة المواد
+links|Target & sumber|Target & resources|الهدف والمصادر
+quran|Tilawah (halaman)|Quran pages|التلاوة
+hafal|Hafalan|Memorisation|الحفظ
+pweek|Sholat 7 hari|Prayers, 7 days|صلوات الأسبوع
+phrase|Ungkapan dasar|Basic phrases|العبارات
+vocab|Kosakataku|My words|مفرداتي
+card|Kartu acak|Flashcard|بطاقة
+vchart|Jumlah kosakata|Word count|عدد المفردات
+habit|Kebiasaan|Habits|العادات
+health|Air, tidur, mood|Water, sleep, mood|الصحة
+week|Skor 7 hari|7-day score|آخر ٧ أيام
+dump|Tumpahkan pikiran|Brain dump|أفكاري
+journal|Jurnal|Journal|اليوميات
+share|Proporsi aktivitas|Activity share|توزيع النشاط
+cash|Catat uang|Log money|سجّل المال
+bal|Saldo|Balance|الرصيد
+table|Riwayat|History|السجل
+cat|Proporsi belanja|Spending share|النفقات
+io|Masuk & keluar|In & out|الدخل والمصروف
+guide|Panduan belajar|Study guide|الدليل
+keys|API key (opsional)|API key (optional)|المفاتيح
+chat|Tanya asisten|Ask|اسأل
+prof|Profilku|My profile|الملف الشخصي
+look|Bahasa & tema|Language & theme|اللغة والمظهر
+wall|Wallpaper|Wallpaper|الخلفية
+data|Backup data|Backup|نسخ احتياطي
+kol|Koleksi|Collection|المجموعة
+vision|Papan impian|Vision board|لوحة الأحلام
+books|Rak buku (klik = +10 hal)|Bookshelf|المكتبة
+badges|Lencana|Badges|الأوسمة
+reset|Reset mingguan|Weekly reset|المراجعة الأسبوعية
+board|Tugas|Tasks|المهام
+study|Belajar|Study|المذاكرة
+stats|Data|Stats|البيانات
+apps|Aplikasi|Apps|التطبيقات
+set|Tampilan|Customize|التخصيص
+road|Jalan medali|Medal road|طريق الميدالية
+lab|Riset|Research|البحث`.split('\n').forEach(r=>{const[k,...v]=r.split('|');T[k]=v});
+const DEF={p:{name:'Abyan',motto:'Cin >> ilmu; Cout << medali',city:'Makassar',lat:-5.147,lon:119.432,target:'',lang:'id',theme:'kertas',mode:'rumah',page:'home'},
+tasks:[{t:'C++ bab 3: percabangan',d:0},{t:'1 soal TLX berwaktu',d:0},{t:'5 kosakata Arab',d:0}],books:[],reset:['Kosongkan isi kepala','Pilih 1 target baru','Susun jadwal pekan ini','Tentukan 3 prioritas Senin','Cek uang dan hafalan'].map(t=>({t,d:0})),habits:['Olahraga','Baca buku','Tidur sebelum 21.30'],hafal:[{t:'QS Al-Mulk',d:0}],vocab:[],money:[],ev:{},log:{},chat:[],dump:'',keys:{g:'',c:''},
+goals:{'C++':0,'Loop':0,'Rekursi':0,'Sorting':0,'Greedy':0,'DP':0,'Graph':0,'Struktur Data':0,'Matdis':0,'Counting':0,'Geometri':0},
+sch:{rumah:'04:30 Subuh & hafalan\n06:00 Olahraga\n08:00 Materi OSN\n10:00 Latsol TLX\n12:00 Dzuhur & istirahat\n13:30 Bahasa\n15:30 Ashar\n16:00 Coding\n18:00 Maghrib & mengaji\n20:00 Review & jurnal\n21:30 Tidur',asrama:'04:00 Tahajud & Subuh\n05:30 Setoran hafalan\n07:00 Kelas\n12:00 Dzuhur & makan\n13:00 Kelas\n15:30 Ashar\n16:00 Latsol OSN di kertas\n18:00 Maghrib & kajian\n20:00 Bahasa & recall notes\n21:30 Tidur'}};
+const PLAN=[['20 Des','Mulai OSN Informatika (Pejos): compiler, input & output'],['21 Des','C++ dasar: tipe data, input, operasi'],['22 Des','Tamat bab 2: aritmatika, overflow'],['23 Des','Bab 3 percabangan + private pertama']];
+const ROAD=[['OSN-K','Review materi dasar, latsol OSK–OSP. Setia pada satu compiler.','Dahulukan soal yang jawabannya langsung jelas.','Jarang mencatat; waktu mepet lalu asal jawab.'],['OSN-P','Asah problem solving dan kemampuan kognitif.','Baca cermat, catat, tetap tenang.','Bingung mau belajar apa; panik saat praktik.'],['Semifinal','Latsol fast timer; latih menjelaskan konsep.','Tenang dan percaya diri, terutama wawancara.','Pembagian waktu tes praktik kurang baik.'],['Final','Latihan praktik dan manajemen waktu.','Jaga waktu; kerjakan dengan rapi.','Malu bertanya; praktik kurang cepat dan rapi.']];
+const Q=[['Maka sesungguhnya bersama kesulitan ada kemudahan.','QS Al-Insyirah: 5'],['Menuntut ilmu wajib atas setiap Muslim.','HR Ibnu Majah'],['مَنْ جَدَّ وَجَدَ','Arab: siapa bersungguh-sungguh, ia berhasil'],['Resopa temmangingngi namalomo naletei pammase Dewata.','Bugis: kerja keras tanpa lelah mengundang rahmat Tuhan'],['Sedikit demi sedikit, lama-lama menjadi bukit.','Peribahasa Indonesia'],['Practice makes perfect.','Inggris: latihan membuat mahir'],['Übung macht den Meister.','Jerman: latihan melahirkan ahli'],['Petit à petit, l’oiseau fait son nid.','Prancis: sedikit demi sedikit burung membuat sarang'],['Повторение — мать учения.','Rusia: pengulangan adalah ibu belajar'],['Poco a poco se va lejos.','Spanyol: pelan-pelan bisa sampai jauh'],['Jangan begadang pas karantina.','Pesan Kak Alwan'],['Don’t set limit to yourself.','Catatan strategi OSN-mu']];
+const ID=['Salam / permisi','Apa kabar?','Terima kasih','Siapa namamu?','Saya ingin belajar','Ya','Tidak'];
+const LG=[['العربية','ar-SA','https://www.madinaharabic.com','السلام عليكم|كيف حالك؟|شكرًا|ما اسمك؟|أريد أن أتعلّم|نعم|لا'],['Indonesia','id-ID','https://kbbi.web.id','Permisi|Apa kabar?|Terima kasih|Siapa namamu?|Saya ingin belajar|Ya|Tidak'],['Bugis','id-ID','','Tabe’|Aga kareba?|Tarima kasi|Iga asetta?|Maéloka magguru|Iyé’|Dé’'],['English','en-US','https://learnenglish.britishcouncil.org','Excuse me|How are you?|Thank you|What’s your name?|I want to learn|Yes|No'],['Español','es-ES','https://www.spanishdict.com','Con permiso|¿Cómo estás?|Gracias|¿Cómo te llamas?|Quiero aprender|Sí|No'],['Français','fr-FR','https://francaisfacile.rfi.fr','Excusez-moi|Comment ça va ?|Merci|Comment tu t’appelles ?|Je veux apprendre|Oui|Non'],['Deutsch','de-DE','https://learngerman.dw.com','Entschuldigung|Wie geht’s?|Danke|Wie heißt du?|Ich möchte lernen|Ja|Nein'],['Русский','ru-RU','https://www.russianforfree.com','Извините|Как дела?|Спасибо|Как тебя зовут?|Я хочу учиться|Да|Нет']];
+const VOC=[["عين","mata","mata","eye","ojo","œil","Auge","глаз"],["أذن","telinga","doccili","ear","oreja","oreille","Ohr","ухо"],["أنف","hidung","iŋəʔ","nose","nariz","nez","Nase","нос"],["فم","mulut","bawa","mouth","boca","bouche","Mund","рот"],["سن","gigi","isi","tooth","diente","dent","Zahn","зуб"],["لسان","lidah","lila","tongue","lengua","langue","Zunge","язык"],["شفة","bibir","","lip","labio","lèvre","Lippe","губа"],["خد","pipi","","cheek","mejilla","joue","Wange","щека"],["وجه","muka","","face","cara","face","Gesicht","лицо"],["جبين","dahi","","forehead","frente","front","Stirn","лоб"],["لحية","jénggot","","beard","barba","barbe","Bart","борода"],["ذقن","dagu","","chin","barbilla","menton","Kinn","подбородок"],["فك","rahang","","jaw","mandíbula","mâchoire","Kiefer","челюсть"],["حلق","tenggorokan","","throat","garganta","gorge","Kehle","горло"],["عنق","léhér","əlloŋ","neck","cuello","cou","Hals","шея"],["قفا","tengkuk","","nape","nuca","nuque","Genick","затылок"],["رأس","kepala","ulu","head","cabeza","tête","Kopf","голова"],["ظهر","punggung","aləkkəʔ","back","espalda","dos","Rücken","спина"],["بطن","perut","baua","belly","vientre","ventre","Bauch","живот"],["سرة","pusar","","navel","ombligo","nombril","Nabel","пупок"],["ثدي","susu (1)","susu","bosom","pecho","sein","Busen","женская грудь"],["صدر","dada","","chest","pecho","poitrine","Brust","грудь"],["كتف","bahu","salaŋkaŋ","shoulder","hombro","épaule","Schulter","плечо"],["ذراع","lengan","","arm","brazo","bras","Arm","рука"],["كوع","siku","","elbow","codo","coude","Ellenbogen","локоть"],["يد","tangan","lima","hand","mano","main","Hand","кисть"],["كف","tapak/telapak tangan","","palm","palma","paume","Handfläche","ладонь"],["إصبع","jari","","finger","dedo","doigt","Finger","палец"],["ظفر","kuku","","fingernail","uña","ongle","Fingernagel","ноготь"],["إصبع القدم","jari kaki","","toe","dedo del pie","orteil","Zeh","палец"],["قدم","kaki","","foot","pie","pied","Fuß","ступня"],["كعب","tumit","","heel","talón","talon","Ferse","пята"],["ركبة","lutut","","knee","rodilla","genou","Knie","колено"],["فخذ","paha","","thigh","muslo","cuisse","Oberschenkel","бедро"],["ساق","kaki","","leg","pierna","jambe","Bein","нога"],["جسم","badan","","body","cuerpo","corps","Körper","тело"],["بشرة","kulit","oli","skin","piel","peau","Haut","кожа"],["دم","darah","dara","blood","sangre","sang","Blut","кровь"],["طنب","urat","","sinew","tendón","tendon","Sehne","жила"],["عظم","tulang","buku","bone","hueso","os","Knochen","кость"],["دماغ","otak","","brain","cerebro","cerveau","Gehirn","мозг"],["قلب","jantung","","heart","corazón","cœur","Herz","сердце"],["معدة","lambung","","stomach","estómago","estomac","Magen","желудок"],["كبد","léver","ate","liver","hígado","foie","Leber","печень"],["دمعة","air mata","","tear","lágrima","larme","Träne","слеза"],["سماء","langit","laŋi","sky","cielo","ciel","Himmel","небо"],["شمس","matahari","","sun","sol","soleil","Sonne","солнце"],["قمر","bulan","wuləŋ","moon","luna","lune","Mond","луна"],["نجم","bintang","wittaiŋ","star","estrella","étoile","Stern","звезда"],["هواء","udara","","air","aire","air","Luft","воздух"],["ريح","angin","aŋiŋ","wind","viento","vent","Wind","ветер"],["موجة","ombak","","wave","ola","vague","Welle","волна"],["ماء","air","uae","water","agua","eau","Wasser","вода"],["أرض","tanah","tana","earth","tierra","terre","Erde","земля"],["غبار","debu","awu","dust","polvo","poussière","Staub","пыль"],["دخان","asap","rumpu","smoke","humo","fumée","Rauch","дым"],["نار","pawaka","api","fire","fuego","feu","Feuer","огонь"],["نور","cahaya","","light","luz","lumière","Licht","свет"],["ظل","bayangan","","shadow","sombra","ombre","Schatten","тень"],["جو","cuaca","","weather","tiempo","temps","Wetter","погода"],["ضباب","kabut","salewu","fog","niebla","brume","Nebel","туман"],["غيمة","awan","əlluŋ","cloud","nube","nuage","Wolke","облако"],["مطر","hujan","bosi","rain","lluvia","pluie","Regen","дождь"],["ثلج","salju","","snow","nieve","neige","Schnee","снег"],["جليد","és","","ice","hielo","glace","Eis","лед"],["قوس قزح","pelangi","","rainbow","arco iris","arc-en-ciel","Regenbogen","радуга"],["رعد","guntur","guttu","thunder","trueno","tonnerre","Donner","гром"],["زبد","buih","","foam","espuma","écume","Schaum","пена"],["بحيرة","danau","tappárəŋ","lake","lago","lac","See","озеро"],["مستنقع","rawa","","swamp","pantano","marais","Sumpf","топь"],["غابة","hutan","aləʔ","forest","bosque","bois","Wald","лес"],["كهف","gua","","cave","cueva","caverne","Höhle","пещера"],["بر","daratan","","land","tierra firme","terre ferme","Festland","суша"],["بحر","laut","tasiʔ","sea","mar","mer","Meer","море"],["خليج","teluk","","cove","cala","baie","Bucht","бухта"],["جزيرة","pulau","","island","isla","île","Insel","остров"],["زهرة","bunga","buŋa","flower","flor","fleur","Blume","цветок"],["حشيش","rumput","sarii","grass","hierba","herbe","Gras","трава"],["أصل","akar","urəʔ","root","raíz","racine","Wurzel","корень"],["شجرة","pohon","","tree","árbol","arbre","Baum","дерево"],["جذع","pokok (kayu)","","trunk","tronco","tronc","Stamm","ствол"],["قشرة","kulit kayu","","bark","corteza","écorce","Rinde","кора"],["ورقة","daun","dauŋ","leaf","hoja","feuille","Blatt","лист"],["صنوبرة","pinus","","pine","pino","pin","Kiefer","сосна"],["شوح","cemara","","fir","abeto","sapin","Tanne","ель"],["قرن","tanduk","","horn","asta","corne","Horn","рог"],["ريشة","bulu (burung)","bulu","feather","pluma","plume","Feder","перо"],["فرو","bulu","","fur","piel","peau","Fell","шкура"],["جناح","sayap","panni","wing","ala","aile","Flügel","крыло"],["مخلب","cakar","","claw","garra","serre","Klaue","коготь"],["ذيل","ékor","ikkoʔ","tail","cola","queue","Schwanz","хвост"],["بيض","telur","[it]təllo","egg","huevo","œuf","Ei","яйцо"],["عش","sarang","","nest","nido","nid","Nest","гнездо"],["حيوان","binatang","","animal","animal","animal","Tier","животное"],["خيل","kuda","","horse","caballo","cheval","Pferd","лошадь"],["شاة","domba","","sheep","oveja","mouton","Schaf","овца"],["خنزير","babi","","pig","cerdo","porc","Schwein","свинья"],["كلب","anjing","asu","dog","perro","chien","Hund","собака"],["قطة","kucing","","cat","gato","chat","Katze","кошка"],["دب","beruang","","bear","oso","ours","Bär","медведь"],["سنجاب","tupai","","squirrel","ardilla","écureuil","Eichhörnchen","белка"],["ثعلب","rubah","","fox","zorro","renard","Fuchs","лиса"],["أرنب","kelinci","","hare","liebre","lièvre","Hase","заяц"],["ذئب","serigala","","wolf","lobo","loup","Wolf","волк"],["طير","burung","manuʔ manuʔ","bird","ave","oiseau","Vogel","птица"],["دجاجة","ayam","","chicken","gallina","poule","Huhn","курица"],["ديك","(ayam) jago","","cock","gallo","coq","Hahn","петух"],["وزة","angsa","","goose","oca","oie","Gans","гусь"],["نسر","rajawali","","eagle","águila","aigle","Adler","орел"],["بطة","bébék","","duck","pato","canard","Ente","утка"],["بوم","burung hantu","","owl","lechuza","hibou","Eule","сова"],["غراب","(burung) gagak","","crow","corneja","corneille","Krähe","ворона"],["سمك","ikan","bale","fish","pez","poisson","Fisch","рыба"],["حية","ular","ula","snake","serpiente","serpent","Schlange","змея"],["دودة","cacing","[a]lati","worm","gusano","ver","Wurm","червяк"],["عنكبوت","laba-laba","garaŋkaŋ","spider","araña","araignée","Spinne","паук"],["نملة","semut","","ant","hormiga","fourmi","Ameise","муравей"],["ناموسة","nyamuk","namoʔ","midge","mosquito","moucheron","Mücke","комар"],["ذبابة","lalat","","fly","mosca","mouche","Fliege","муха"],["فراشة","kupu-kupu","","butterfly","mariposa","papillon","Schmetterling","бабочка"],["فطر","jamur","","mushroom","seta","champignon","Pilz","гриб"],["زرع","benih","","seed","siembra","semence","Saat","семя"],["حبة","butir","","grain","grano","grain","Korn","зерно"],["دريس","jerami","","hay","heno","foin","Heu","сено"],["فخ","perangkap","","trap","trampa","piège","Falle","ловушка"],["أثر","jejak","","track","huella","trace","Spur","след"],["رماد","abu","awu","ashes","ceniza","cendre","Asche","зола"],["حديد","besi","","iron","hierro","fer","Eisen","железо"],["ذهب","mas","","gold","oro","or","Gold","золото"],["فضة","pérak","","silver","plata","argent","Silber","серебро"],["زجاج","kaca","","glass","vidrio","verre","Glas","стекло"],["طين","tanah liat","","clay","barro","glaise","Lehm","глина"],["رمل","pasir","kəssiʔ","sand","arena","sable","Sand","песок"],["إنسان","orang","tau","human","hombre","homme","Mensch","человек"],["رجل","laki-laki","","man","hombre","homme","Mann","мужчина"],["امرأة","perempuan","","woman","mujer","femme","Frau","женщина"],["طفل","anak","","child","niño","enfant","Kind","ребенок"],["ولد","putra","","boy","chico","garçon","Junge","мальчик"],["بنت","gadis","","girl","chica","fille","Mädchen","девочка"],["عائلة","keluarga","","family","familia","famille","Familie","семья"],["جد","kakék","","grandfather","abuelo","grand-père","Großvater","дедушка"],["جدة","nénék","","grandmother","abuela","grand-mère","Großmutter","бабушка"],["أبوان","orang tua","","parents","padres","parents","Eltern","родители"],["أب","bapa","amboʔ","father","padre","père","Vater","отец"],["أم","ibu","indoʔ","mother","madre","mère","Mutter","мать"],["إبن","putra","","son","hijo","fils","Sohn","сын"],["بنت","putri","","daughter","hija","fille","Tochter","дочь"],["عم","paman","","uncle","tío","oncle","Onkel","дядя"],["عمة","bibi","","aunt","tía","tante","Tante","тетя"],["زوج","suami","lakkai","husband","esposo","mari","Ehemann","муж"],["زوجة","istri","baine","wife","esposa","femme","Ehefrau","жена"],["غم","kesedihan","","grief","pena","peine","Kummer","горе"],["عقل","akal","","mind","razón","raison","Verstand","ум"],["اسم","nama","asəŋ","name","nombre","nom","Name","имя"],["خطبة","pidato","","speech","discurso","parole","Rede","речь"],["لغة","bahasa","","language","lengua","langue","Sprache","язык"],["صوت","suara","","voice","voz","voix","Stimme","голос"],["كلمة","kata","","word","palabra","mot","Wort","слово"],["صوت","suara","","sound","sonido","son","Laut","звук"],["أغنية","lagu","","song","canción","chant","Lied","песня"],["شعب","rakyat","","nation","pueblo","peuple","Volk","народ"],["عمل","kerja","","work","trabajo","travail","Arbeit","работа"],["ضيف","tamu","","guest","huésped","hôte","Gast","гость"],["صديق","teman","","friend","amigo","ami","Freund","друг"],["قطعة","potong","","piece","pieza","morceau","Stück","кусок"],["قسم","bagian","","part","parte","part","Teil","часть"],["نصف","setengah","","half","mitad","moitié","Hälfte","половина"],["دائرة","lingkaran","","circle","círculo","cercle","Kreis","круг"],["صليب","palang","","cross","cruz","croix","Kreuz","крест"],["خط","garis","","line","línea","ligne","Linie","линия"],["مكان","tempat","","place","sitio","lieu","Ort","место"],["جانب","sisi","","side","lado","côté","Seite","сторона"],["وسط","tengah","","middle","medio","milieu","Mitte","середина"],["شيء","barang","","thing","cosa","chose","Sache","вещь"],["حافة","tepi","","edge","borde","arête","Kante","ребро"],["ركن","pojok","","corner","esquina","coin","Ecke","угол"],["طرف","ujung","","end","cabo","bout","Ende","конец"],["ثقب","lubang","","hole","agujero","trou","Loch","дыра"],["قارب","perahu","","boat","bote","canot","Boot","лодка"],["مجذاف","dayung","","oar","remo","rame","Ruder","весло"],["مزلقة","érétan","","sleigh","trineo","traîneau","Schlitten","сани"],["شمال","utara","","north","norte","nord","Norden","север"],["جنوب","selatan","","south","sur","sud","Süden","юг"],["غرب","barat","","west","oeste","ouest","Westen","запад"],["شرق","timur","","east","este","est","Osten","восток"],["خشب","kayu","","wood","madera","bois","Holz","древесина"],["لوح","papan","","board","tabla","planche","Brett","доска"],["عود","tiang","","pole","vara","barre","Stange","жердь"],["دار","rumah","bola","house","casa","maison","Haus","дом"],["مدفأة","kompor","","stove","estufa","poêle","Ofen","печь"],["أرضية","lantai","","floor","suelo","plancher","Fußboden","пол"],["مائدة","méja","","table","mesa","table","Tisch","стол"],["كرسي","kursi","","chair","silla","chaise","Stuhl","стул"],["سرير","tempat tidur","","bed","cama","lit","Bett","постель"],["رف","rak","","shelf","estantería","étagère","Regal","полка"],["شباك","jendéla","","window","ventana","fenêtre","Fenster","окно"],["باب","pintu","","door","puerta","porte","Tür","дверь"],["سياج","pagar","","fence","valla","clôture","Zaun","забор"],["سطح","atap","","roof","techo","toit","Dach","крыша"],["سلم","tangga","","ladder","escalera","échelle","Leiter","лестница"],["مكنسة","sapu","","broom","escoba","balai","Besen","метла"],["مسحاة","pacul","","spade","pala","bêche","Spaten","лопата"],["مجرفة","sekop","","shovel","pala","pelle","Schaufel","совок"],["شوكة","garpu","","fork","tenedor","fourchette","Gabel","вилка"],["ملعقة","séndok","","spoon","cuchara","cuiller","Löffel","ложка"],["سكين","pisau","","knife","cuchillo","couteau","Messer","нож"],["مسمار","paku","","nail","clavo","clou","Nagel","гвоздь"],["خطاف","kait","","hook","gancho","croc","Haken","крюк"],["قفل","kunci","","lock","cerradura","serrure","Schloss","замок"],["تمثال","berhala","","figure","figura","figure","Figur","фигура"],["أوان","piring","","dishes","vajilla","vaisselle","Geschirr","посуда"],["فنجان","cangkir","","cup","taza","tasse","Tasse","чашка"],["قدر","panci","","pot","olla","pot","Topf","кастрюля"],["قدر","cérét","","kettle","caldera","chaudron","Kessel","котел"],["غذاء","makanan","","food","alimento","nourriture","Nahrung","пища"],["لحم","daging","","meat","carne","viande","Fleisch","мясо"],["خبز","roti","","bread","pan","pain","Brot","хлеб"],["سمن","lemak","lunraʔ","fat","grasa","graisse","Fett","жир"],["زبدة","mentéga","","butter","mantequilla","beurre","Butter","масло"],["زيت","minyak","","oil","aceite","huile","Öl","масло"],["ملح","garam","pəjje","salt","sal","sel","Salz","соль"],["حساء","sop","","soup","sopa","soupe","Suppe","суп"],["عسل","madu","","honey","miel","miel","Honig","мед"],["حليب","susu (2)","","milk","leche","lait","Milch","молоко"],["شاي","téh","","tea","té","thé","Tee","чай"],["جلد","kulit (binatang)","","leather","cuero","cuir","Leder","кожа"],["صوف","wol","","wool","lana","laine","Wolle","шерсть"],["قماش","kain","","cloth","tela","tissu","Stoff","ткань"],["إبرة","jarum","jaruŋ","needle","aguja","aiguille","Nadel","игла"],["خيط","benang","","thread","hilo","fil","Faden","нитка"],["زر","kancing","","button","botón","bouton","Knopf","пуговица"],["عقدة","ikatan","","knot","nudo","nœud","Knoten","узел"],["صبغة","cat","","paint","pintura","peinture","Farbe","краска"],["ملابس","pakaian","","clothes","ropa","vêtements","Kleidung","одежда"],["قميص","baju","","shirt","camisa","chemise","Hemd","рубашка"],["ياقة","kerah","","collar","cuello","col","Kragen","воротник"],["سروال","celana","","trousers","pantalón","pantalon","Hose","брюки"],["حزام","ikat pinggang","","belt","cinturón","ceinture","Gürtel","пояс"],["حذاء","sepatu","","shoe","zapato","soulier","Schuh","ботинок"],["جزمة","(sepatu) bot","","boot","bota","botte","Stiefel","сапог"],["حلقة","cincin","","ring","anillo","bague","Ring","кольцо"],["مشط","sisir","","comb","peine","peigne","Kamm","расческа"],["مرآة","cermin","","mirror","espejo","glace","Spiegel","зеркало"],["بطانية","selimut","","blanket","manta","couverture","Decke","одеяло"],["وسادة","bantal","","pillow","almohada","oreiller","Kissen","подушка"],["فوطة","handuk","","towel","toalla","serviette","Handtuch","полотенце"],["صحة","séhat","","health","salud","santé","Gesundheit","здоровье"],["مرض","penyakit","","illness","enfermedad","maladie","Krankheit","болезнь"],["ألم","rasa sakit","","pain","dolor","douleur","Schmerz","боль"],["جرح","luka","","wound","llaga","plaie","Wunde","рана"],["حمى","demam","","fever","fiebre","fièvre","Fieber","лихорадка"],["دواء","obat","","medicine","medicina","remède","Arznei","лекарство"],["جسر","jembatan","","bridge","puente","pont","Brücke","мост"],["درب","jalan","","path","sendero","sentier","Pfad","тропа"],["طريق","jalan","","road","vía","route","Straße","улица"],["قرية","désa","","village","aldea","village","Dorf","деревня"],["مدينة","kota","","town","ciudad","cité","Stadt","город"],["خطاب","surat","","letter","carta","lettre","Brief","письмо"],["كتاب","buku","","book","libro","livre","Buch","книга"],["جريدة","surat kabar","","newspaper","diario","journal","Zeitung","газета"],["عيش","hidup","","life","vida","vie","Leben","жизнь"],["قبر","kubur","","grave","tumba","tombe","Grab","могила"],["كنيسة","geréja","","church","iglesia","église","Kirche","церковь"],["إله","déwa","","god","dios","dieu","Gott","бог"],["طبيب","dokter","","doctor","médico","médecin","Arzt","врач"],["مدرس","guru","","teacher","profesor","professeur","Lehrer","учитель"],["نقود","uang","","money","dinero","argent","Geld","деньги"],["سعر","harga","","price","precio","prix","Preis","цена"],["عالم","dunia","","world","mundo","monde","Welt","мир"],["بلد","negara","","country","país","pays","Land","страна"],["ملك","raja","","king","rey","roi","König","король"],["عدو","musuh","","enemy","enemigo","ennemi","Feind","враг"],["قوس","panah","","bow","arco","arc","Bogen","лук"],["سهم","anak panah","","arrow","flecha","flèche","Pfeil","стрела"],["بندقية","bedil","","gun","fusil","fusil","Gewehr","ружье"],["خطأ","kesalahan","","mistake","error","faute","Fehler","ошибка"],["نحس","kemalangan","","misfortune","desgracia","malheur","Unglück","беда"],["ذنب","kesalahan","","fault","culpa","faute","Schuld","вина"],["سن","umur","","age","edad","âge","Alter","возраст"],["ختام","akhir","","conclusion","fin","fin","Schluss","окончание"],["وقت","waktu","","time","tiempo","temps","Zeit","время"],["يوم","hari","əsso","day","día","jour","Tag","день"],["صباح","pagi","","morning","mañana","matin","Morgen","утро"],["ظهر","siang (2)","","noon","mediodía","midi","Mittag","полдень"],["ليلة","malam","wənni","night","noche","nuit","Nacht","ночь"],["أسبوع","minggu","","week","semana","semaine","Woche","неделя"],["شهر","bulan","","month","mes","mois","Monat","месяц"],["عام","tahun","tauŋ","year","año","an","Jahr","год"],["ربيع","musim semi","","spring","primavera","printemps","Frühling","весна"],["صيف","musim panas","","summer","verano","été","Sommer","лето"],["خريف","musim gugur","","autumn","otoño","automne","Herbst","осень"],["شتاء","musim dingin","","winter","invierno","hiver","Winter","зима"],["يوم الاثنين","Senin","","Monday","lunes","lundi","Montag","понедельник"],["يوم الثلاثاء","Selasa","","Tuesday","martes","mardi","Dienstag","вторник"],["يوم الأربعاء","Rabu","","Wednesday","miércoles","mercredi","Mittwoch","среда"],["يوم الخميس","Kamis","","Thursday","jueves","jeudi","Donnerstag","четверг"],["يوم الجمعة","Jum'at","","Friday","viernes","vendredi","Freitag","пятница"],["يوم السبت","Sabtu","","Saturday","sábado","samedi","Samstag","суббота"],["يوم الأحد","(hari) Minggu","","Sunday","domingo","dimanche","Sonntag","воскресенье"],["كبير","besar","ma-raja","big","grande","grand","groß","большой"],["صغير","kecil","ma-biccuʔ","little","pequeño","petit","klein","маленький"],["طويل","panjang","ma-lampe","long","largo","long","lang","длинный"],["قصير","péndék","ma-poncoʔ","short","corto","court","kurz","короткий"],["واسع","lébar","ma-sakka","wide","ancho","large","breit","широкий"],["ضيق","sempit","ma-cikkəʔ","narrow","estrecho","étroit","schmal","узкий"],["غليظ","tebal","ma-umpəʔ","thick","grueso","épais","dick","толстый"],["رفيع","tipis","","thin","fino","mince","dünn","тонкий"],["سهل","rata","","flat","plano","plat","flach","плоский"],["ناعم","halus","","smooth","liso","poli","glatt","гладкий"],["صلب","keras","","hard","duro","dur","hart","твердый"],["لين","empuk","","soft","muelle","mou","weich","мягкий"],["مستدير","bundar","","round","redondo","rond","rund","круглый"],["مدبب","runcing","","pointed","agudo","aigu","spitz","остроконечный"],["حاد","tajam","ma-tarəŋ","sharp","agudo","tranchant","scharf","острый"],["ثالم","tumpul","ma-kunru","blunt","sin filo","mousse","stumpf","тупой"],["ثقيل","berat","ma-tanəʔ","heavy","pesado","lourd","schwer","тяжелый"],["جميل","indah","","beautiful","bello","beau","schön","красивый"],["حار","panas","","hot","caluroso","chaud","heiß","жаркий"],["دافئ","hangat","ma-pəlla","warm","cálido","chaud","warm","теплый"],["بارد","dingin","ma-kəcceʔ","cold","frío","froid","kalt","холодный"],["مبلول","basah","ma-ricaʔ","wet","mojado","mouillé","nass","мокрый"],["جاف","kering","ma-rakko","dry","seco","sec","trocken","сухой"],["ملء","penuh","","full","lleno","plein","voll","полный"],["خال","kosong","","empty","vacío","vide","leer","пустой"],["نظيف","bersih","","clean","limpio","net","sauber","чистый"],["قذر","kotor","ma-rotaʔ","dirty","sucio","sale","schmutzig","грязный"],["نيء","mentah","","raw","crudo","cru","roh","сырой"],["ناضج","matang","","ripe","maduro","mûr","reif","зрелый"],["حلو","manis","","sweet","dulce","doux","süß","сладкий"],["مر","pahit","","bitter","amargo","amer","bitter","горький"],["حامض","asam","","sour","agrio","aigre","sauer","кислый"],["نير","cerah","","bright","claro","clair","hell","светлый"],["مظلم","gelap","","dark","oscuro","sombre","dunkel","темный"],["أسود","hitam","ma-lotoŋ","black","negro","noir","schwarz","черный"],["أبيض","putih","ma-pute","white","blanco","blanc","weiß","белый"],["أحمر","mérah","ma-cəllaʔ","red","rojo","rouge","rot","красный"],["أصفر","kuning","ma-ridi","yellow","amarillo","jaune","gelb","желтый"],["أزرق","biru","","blue","azul","bleu","blau","синий"],["أخضر","hijau","ma-kudaraʔ","green","verde","vert","grün","зеленый"],["رخيص","murah","","cheap","barato","bon marché","billig","дешевый"],["غال","mahal","","dear","caro","cher","teuer","дорогой"],["أعمى","buta","","blind","ciego","aveugle","blind","слепой"],["أصم","tuli","","deaf","sordo","sourd","taub","глухой"],["قوي","kuat","","strong","fuerte","fort","stark","сильный"],["ضعيف","lemah","","weak","débil","faible","schwach","слабый"],["أبله","bodoh","","stupid","tonto","sot","dumm","глупый"],["كسلان","malas","","lazy","vago","fainéant","faul","ленивый"],["بخيل","pelit","","stingy","avaro","avare","geizig","жадный"],["ذكي","cerdas","","clever","sensato","intelligent","klug","умный"],["جائع","lapar","","hungry","hambriento","affamé","hungrig","голодный"],["مريض","sakit","","sick","enfermo","malade","krank","больной"],["عار","telanjang","","naked","desnudo","nu","nackt","голый"],["حي","hidup","tuo","living","vivo","vivant","lebendig","живой"],["جيد","baik","ma-deceŋ","good","bueno","bon","gut","хороший"],["سيء","jelék","","bad","malo","mauvais","schlecht","плохой"],["صحيح","betul","toŋəŋ","correct","justo","juste","richtig","правильный"],["حق","benar","","true","verídico","vrai","wahr","настоящий"],["قديم","tua","ma-toa","old","viejo","vieux","alt","старый"],["جديد","baru","ma-baru","new","nuevo","neuf","neu","новый"],["شاب","muda","","young","joven","jeune","jung","молодой"],["فقير","miskin","","poor","pobre","pauvre","arm","бедный"],["غني","kaya","","rich","rico","riche","reich","богатый"],["قريب","dekat","ma-caweʔ","near","cercano","lié","nah","близкий"],["بعيد","jauh","ma-bela","far","lejano","éloigné","fern","далекий"],["يسار","kiri","abeo","left","izquierdo","gauche","linker","левый"],["يمين","kanan","atau","right","derecho","droit","rechter","правый"],["آخر","lain","laiŋ","other","otro","autre","anderer","другой"],["أول","pertama","","first","primero","premier","erster","первый"],["ثان","kedua","","second","segundo","second","zweiter","второй"],["ثالث","ketiga","","third","tercero","troisième","dritter","третий"],["أخير","terakhir","","last","último","dernier","letzter","последний"],["وحده","sendiri","","alone","a solo","seul","allein","один"],["بالمرة","segera","","at once","de una vez","à la fois","auf einmal","сразу"],["مدة طويلة","lama","","long","mucho tiempo","longtemps","lange","долго"],["الآن","sekarang","","now","ahora","maintenant","jetzt","сейчас"],["اليوم","hari ini","","today","hoy","aujourd'hui","heute","сегодня"],["غدا","bésok","","tomorrow","mañana","demain","morgen","завтра"],["قريبا","segera","","soon","pronto","bientôt","bald","скоро"],["أمس","kemarin","","yesterday","ayer","hier","gestern","вчера"],["من قبل","sebelum","","before","antes","auparavant","vorher","раньше"],["أحيانا","kadang-kadang","","sometimes","a veces","parfois","manchmal","иногда"],["كثيرا","sering","","often","a menudo","souvent","oft","часто"],["دائما","selalu","","always","siempre","toujours","immer","всегда"],["هنا","sini","","here","aquí","ici","hier","здесь"],["هناك","situ (1)","","there","ahí","là","dort","там"],["تحت","rendah","","below","abajo","en bas","unten","внизу"],["إلى تحت","ke bawah","","down","hacia abajo","en bas","hinab","вниз"],["فوق","tinggi","","above","arriba","dessus","oben","наверху"],["إلى فوق","ke atas","","up","hacia arriba","en haut","hinauf","вверх"],["لا","bukan","","not","no","ne ... pas","nicht","не"],["فقط","hanya","","only","solamente","seulement","nur","только"],["من جديد","lagi","","again","de nuevo","de nouveau","wieder","опять"],["أمام","(di) depan","","in front of","antes de","devant","vor","перед"],["خلف","(di) belakang","","behind","tras","derrière","hinter","за"],["تحت","(di) bawah","ri awa","under","bajo","sous","unter","под"],["عبر","léwat","","through","por","par","durch","сквозь"],["هذا","ini","ia-e","this","esto","ceci","dies","это"],["ذلك","itu","ia-tu","that","eso","ce","das","то"],["الكل","semua","manəŋ","everything","todo","tout","alles","все"],["أنا","aku","iaʔ","I","yo","je","ich","я"],["أنت","kamu","iko","you","tú","tu","du","ты"],["أنتم","kalian","iko manəŋ","you","vosotros","vous","ihr","вы"],["هم","meréka","ia-manəŋ","they","ellos","ils","sie","они"],["ما","apa","aga","what","qué","que","was","что"],["من","siapa","niga","who","quién","qui","wer","кто"],["أين","(di) mana","kegi","where","dónde","où","wo","где"],["كيف","bagaimana","pekua","how","cómo","comment","wie","как"],["لماذا","mengapa","","why","por qué","pourquoi","warum","почему"],["واحد","satu","seʔdi","one","uno","un","eins","один"],["اثنين","dua","dua","two","dos","deux","zwei","два"],["ثلاثة","tiga","təllu","three","tres","trois","drei","три"],["أربعة","empat","əppa","four","cuatro","quatre","vier","четыре"],["خمسة","lima","lima","five","cinco","cinq","fünf","пять"],["ستة","enam","ənnəŋ","six","seis","six","sechs","шесть"],["سبعة","tujuh","fitu","seven","siete","sept","sieben","семь"],["ثمانية","delapan","arua","eight","ocho","huit","acht","восемь"],["تسعة","sembilan","asera","nine","nueve","neuf","neun","девять"],["عشرة","sepuluh","səppulo","ten","diez","dix","zehn","десять"],["أحد عشر","sebelas","","eleven","once","onze","elf","одиннадцать"],["اثنا عشر","dua belas","","twelve","doce","douze","zwölf","двенадцать"],["عشرون","dua puluh","duappulo","twenty","veinte","vingt","zwanzig","двадцать"],["مئة","seratus","səratuu","a hundred","cien","cent","hundert","сто"],["ألف","seribu","sisəbbu","a thousand","mil","mille","tausend","тысяча"],["و","dan","sibawa","and","y","et","und","и"],["أو","atau","","or","o","ou","oder","или"],["وقف","berdiri","təttoŋ","stand","estar de pie","être debout","stehen","стоять"],["جلس","duduk","tudaŋ","sit","estar sentado","être assis","sitzen","сидеть"],["صار","menjadi","","become","hacerse","devenir","werden","стать"],["انتهى","berhenti","","end","acabar","finir","enden","кончиться"],["شرق","bangkit","","rise","salir","se lever","aufgehen","взойти"],["أضاء","bersinar","","shine","brillar","briller","scheinen","светить"],["هب","bertiup","mat-tappoʔ","blow","soplar","souffler","wehen","дуть"],["سال","mengalir","mas-soloʔ","flow","fluir","couler","fließen","течь"],["سقط","jatuh","mabuəŋ","fall","caer","tomber","fallen","падать"],["احترق","terbakar","","burn","arder","brûler","brennen","гореть"],["تجمد","membeku","","freeze","helarse","geler","gefrieren","замерзнуть"],["غلى","mendidih","","boil","hervir","bouillir","sieden","кипеть"],["غرق","tenggelam","","sink","hundirse","s'enfoncer","versinken","тонуть"],["غاب","menghilang","","disappear","desaparecer","disparaître","verschwinden","исчезнуть"],["نما","tumbuh","tuo","grow","crecer","croître","wachsen","расти"],["عوى","melolong","","howl","ulular","hurler","heulen","выть"],["صفر","bersiul","","whistle","silbar","siffler","pfeifen","свистеть"],["صرخ","teriak","","shout","gritar","crier","schreien","кричать"],["أن","merintih","","groan","gemir","gémir","stöhnen","стонать"],["ارتعش","menggigil","","tremble","temblar","trembler","zittern","дрожать"],["ولد","lahir","","be born","nacer","naître","geboren werden","родиться"],["تنفس","bernafas","mañ-ñawa","breathe","respirar","respirer","atmen","дышать"],["شرب","minum","menuŋ","drink","beber","boire","trinken","пить"],["أكل","makan","manre","eat","comer","manger","essen","есть"],["جرع","menelan","","swallow","tragar","avaler","schlucken","глотать"],["نام","tidur","ma-tinro","sleep","dormir","dormir","schlafen","спать"],["استيقظ","bangun","","wake up","despertarse","se réveiller","aufwachen","проснуться"],["استجم","beristirahat","","relax","reposar","se reposer","sich erholen","отдыхать"],["كح","batuk","","cough","toser","tousser","husten","кашлять"],["مات","mati","","die","morir","mourir","sterben","умереть"],["مشى","berjalan","joppa","walk","andar","marcher","laufen","ходить"],["استعجل","terburu-buru","","hurry","darse prisa","se hâter","sich beeilen","торопиться"],["عدا","lari","","run","correr","courir","rennen","бегать"],["قفز","meloncat","","jump","saltar","sauter","springen","прыгать"],["تسلق","memanjat","tukaʔ","climb","trepar","grimper","klettern","лазать"],["سبح","berenang","naŋe","swim","nadar","nager","schwimmen","плавать"],["غطس","menyelam","","dive","bucear","plonger","tauchen","нырять"],["جذف","mendayung","","row","remar","ramer","rudern","грести"],["ركب","mengemudikan","","drive","ir","aller","fahren","ехать"],["طار","terbang","luttu","fly","volar","voler","fliegen","летать"],["سار","pergi","","go","ir","aller","gehen","идти"],["ذهب","berangkat","","go away","irse","s'en aller","weggehen","уйти"],["دخل","masuk","","go in","entrar","entrer","hineingehen","входить"],["أتى","datang","lao komai","come","venir","venir","kommen","прийти"],["وصل","sampai","","arrive","llegar","arriver","ankommen","прибыть"],["عاد","kembali","","come back","volver","revenir","zurückkommen","возвратиться"],["مكث","tinggal","","stay","quedarse","rester","bleiben","остаться"],["بحث","mencari","","seek","buscar","chercher","suchen","искать"],["وجد","ketemu","","find","hallar","trouver","finden","найти"],["حاول","mencoba","","try","intentar","essayer","versuchen","пытаться"],["أحب","mengasihi","","love","amar","aimer","lieben","любить"],["ضحك","tertawa","macawa","laugh","reír","rire","lachen","смеяться"],["بكى","menangis","tarii","weep","llorar","pleurer","weinen","плакать"],["هرب","melarikan diri","","flee","huir","fuir","fliehen","убегать"],["رأى","melihat","mak-kita","see","ver","voir","sehen","видеть"],["نظر","melihat","","look at","mirar","regarder","anschauen","посмотреть"],["سمع","mendengar","mar-eŋkaliŋa","hear","oír","entendre","hören","слышать"],["أصغى","mendengarkan","","listen","escuchar","écouter","zuhören","слушать"],["ذاق","terasa","","taste","probar","goûter","probieren","пробовать"],["شم","mencium (2)","maŋ-əmmau","smell","oler","sentir","riechen","нюхать"],["ظهر","kelihatan","","seem","parecer","sembler","scheinen","казаться"],["فعل","melakukan","","do","hacer","faire","tun","делать"],["شاء","mau","","want","querer","vouloir","wollen","хотеть"],["بدأ","memulai","","start","iniciar","commencer","anfangen","начать"],["أنهى","selesai","","finish","acabar","finir","beenden","закончить"],["فتح","membuka","timpaʔ","open","abrir","ouvrir","öffnen","открыть"],["أغلق","menutup","","close","cerrar","fermer","schließen","закрыть"],["مس","menyentuh","","touch","tocar","toucher","berühren","трогать"],["غطى","menutup(i)","","cover","tapar","couvrir","bedecken","покрыть"],["علق","menggantung","","hang up","colgar","accrocher","aufhängen","повесить"],["أوقد","menyalakan","","light","encender","allumer","anzünden","зажечь"],["لقط","memungut","","pick up","recoger","ramasser","aufheben","поднять"],["فقد","kehilangan","","lose","perder","perdre","verlieren","потерять"],["أسقط","menjatuhkan","","drop","dejar caer","lâcher","fallen lassen","уронить"],["فعل","membuat","","make","hacer","faire","machen","сделать"],["بنى","membangun","","build","construir","bâtir","bauen","строить"],["غير","mengubah","","alter","mudar","changer","ändern","изменить"],["حفر","menggali","mak-kae","dig","cavar","creuser","graben","копать"],["رفع","mengangkat","","lift","alzar","lever","hochheben","поднять"],["مسك","memegang","","seize","coger","saisir","ergreifen","схватить"],["مسك","memegang","mak-katənni","hold","tener","tenir","halten","держать"],["ضغط","menekan","","press","apretar","presser","drücken","нажимать"],["حرك","mendorong","","push","empujar","pousser","schieben","толкать"],["خدش","mengerik","","scrape","rascar","gratter","kratzen","скрести"],["لعق","menjilat","","lick","lamer","lécher","lecken","лизать"],["عض","menggigit","mak-kokko","bite","morder","mordre","beißen","кусать"],["ربط","mengikat","","tie","atar","lier","binden","вязать"],["كسر","memecahkan","","break","romper","rompre","brechen","сломать"],["ألصق","lém","","glue","pegar","coller","kleben","клеить"],["حك","menggosok","","rub","frotar","frotter","reiben","тереть"],["نشر","menggelar","","spread","untar","empâter","streichen","намазать"],["قطع","memotong","","cut","cortar","couper","schneiden","резать"],["هز","mengocok","","shake","agitar","secouer","schütteln","трясти"],["صب","menuang","","pour","verter","verser","schütten","налить"],["لف","membungkus","","wrap","envolver","envelopper","einwickeln","завернуть"],["حمل","membawa","","carry","llevar","porter","tragen","нести"],["سحب","menarik","","pull","tirar","tirer","ziehen","тянуть"],["حفظ","menyimpan","","keep","conservar","garder","aufbewahren","хранить"],["رمى","melémparkan","maʔ-dempəʔ","throw","echar","jeter","werfen","бросать"],["التقط","menangkap","","catch","coger","attraper","fangen","ловить"],["قسم","membagi","","divide","partir","diviser","teilen","разделить"],["بعث","mengirim(i)","","send","enviar","envoyer","schicken","посылать"],["جلب","membawa","","bring","traer","apporter","bringen","принести"],["استلم","mendapat","","receive","recibir","recevoir","erhalten","получить"],["أخذ","mengambil","","take","tomar","prendre","nehmen","взять"],["اختار","memilih","mile","choose","elegir","choisir","wählen","выбрать"],["حافظ","memelihara","","preserve","guardar","préserver","bewahren","сохранить"],["أضر","merusak","","damage","deteriorar","endommager","beschädigen","повредить"],["مزق","menyobék","","tear","desgarrar","déchirer","zerreißen","разорвать"],["دمر","menghancurkan","","destroy","destruir","détruire","zerstören","разрушить"],["حرق","membakar","","burn","quemar","brûler","verbrennen","сжечь"],["أعطى","memberi(kan)","","give","dar","donner","geben","дать"],["وعد","berjanji","","promise","prometer","promettre","versprechen","обещать"],["قبل","mencium (1)","","kiss","besar","embrasser","küssen","целовать"],["أرى","menunjukkan","","show","mostrar","montrer","zeigen","показать"],["دل","memimpin","","guide","guiar","guider","führen","вести"],["علم","mengajar","","teach","enseñar","apprendre","lehren","учить"],["دعا","mengundang","","invite","invitar","inviter","einladen","пригласить"],["وحد","menggabung(kan)","","unite","unir","unir","vereinigen","объединить"],["قابل","berjumpa","","meet","encontrar","rencontrer","treffen","встретить"],["لعب","bermain","","play","jugar","jouer","spielen","играть"],["غنى","menyanyi","","sing","cantar","chanter","singen","петь"],["رقص","menari","","dance","bailar","danser","tanzen","плясать"],["افترق","memisahkan","","separate","separarse","se séparer","sich trennen","расстаться"],["نجى","menyelamatkan","","rescue","salvar","sauver","retten","спасти"],["دافع","membéla","","defend","defender","défendre","verteidigen","защитить"],["أطلق","menémbak","maʔ-balliliʔ","shoot","tirar","tirer","schießen","стрелять"],["رفس","menendang","","kick","dar una patada a","botter","treten","пинать"],["سرق","mencuri","mennau","steal","robar","voler","stehlen","украсть"],["كتم","menyembunyikan","","conceal","ocultar","cacher","verbergen","скрыть"],["قتل","membunuh","maʔ-buno","kill","matar","tuer","töten","убить"],["سكن","tinggal","","dwell","vivir","habiter","wohnen","проживать"],["جمع","mengumpulkan","","gather","recoger","collectionner","sammeln","собрать"],["صاد","berburu","rəŋŋəŋ","hunt","cazar","chasser","jagen","охотиться"],["حلب","memerah","","milk","ordeñar","traire","melken","доить"],["حضر","memasak","man-nasu","cook","preparar","préparer","zubereiten","приготовить"],["خبز","memanggang","","bake","hornear","cuire","backen","печь"],["خاط","menjahit","maʔ-jai","sew","coser","coudre","nähen","шить"],["صبغ","mencelup","","dye","teñir","teindre","färben","покрасить"],["غسل","mencuci","","wash","lavar","laver","waschen","стирать"],["مسح","mengelap","","wipe","fregar","essuyer","abwischen","вытереть"],["كنس","menyapu","","sweep","barrer","balayer","fegen","подметать"],["استحم","mandi","","bath","bañarse","se baigner","baden","купаться"],["لبس","memakai","","put on","ponerse","mettre","anziehen","надеть"],["قال","mengatakan","mak-kədaa","say","decir","dire","sagen","сказать"],["تكلم","berbicara","","speak","hablar","parler","sprechen","говорить"],["سأل","bertanya","","ask","preguntar","demander","fragen","спросить"],["رجا","meminta","","request","rogar","prier","bitten","просить"],["حكي","menceritakan","","tell","contar","raconter","erzählen","рассказать"],["سمى","menamakan","","name","llamar","nommer","nennen","назвать"],["نادى","memanggil","","call","llamar","appeler","rufen","звать"],["فشر","membual","","brag","jactarse","se vanter","prahlen","хвастаться"],["فكر","pikir","","think","pensar","penser","denken","думать"],["اعتقد","percaya","","believe","creer","croire","glauben","верить"],["فهم","mengerti","","understand","entender","entendre","verstehen","услышать"],["درس","belajar","","learn","aprender","apprendre","lernen","учиться"],["علم","tahu","issəŋ","know","saber","savoir","wissen","знать"],["تذكر","mengingat","","remember","recordar","se souvenir de","sich erinnern an","вспомнить"],["نسي","lupa","","forget","olvidar","oublier","vergessen","забыть"],["قاس","mengukur","","measure","medir","mesurer","messen","мерить"],["عد","menghitung","bilaŋ","count","contar","compter","zählen","считать"],["قرأ","membaca","","read","leer","lire","lesen","читать"],["صور","mengecat","","paint","pintar","peindre","malen","рисовать"],["كتب","menulis","","write","escribir","écrire","schreiben","писать"],["حاز","memiliki","","own","poseer","posséder","besitzen","иметь"],["اشترى","membeli","əlli","buy","comprar","acheter","kaufen","купить"],["باع","menjual","","sell","vender","vendre","verkaufen","продать"],["سدد","membayar","","pay","pagar","payer","zahlen","платить"],["حكم","memerintah","","rule","dominar","dominer","beherrschen","владеть"]],PKD=["Perkenalan Pemrograman Kompetitif","Matematika Diskret Dasar","Pencarian dan Pengurutan","Brute Force","Divide and Conquer","Greedy","Dynamic Programming","Struktur Data Dasar","Perkenalan Graf","Struktur Data NonLinear","Algoritma Graf","Dasar-Dasar Geometri","Persiapan Kompetisi"],KEB=["Strategi OSN Kebumian 2026 untuk menjadi medalis (Aamiin)","3. Kuasai sains dasar tingkat SMA (math, physics, chemistry, biology)","4. Buat jadwal belajar dan recall notes.","5. Baca buku yang biasanya jadi acuan dalam OSN (Metorology Today, Exploring Geoscience Across The Globe etc).","6. Don’t set limit to yourself.","7. Discipline, also motivate ur self everyday.","8. Kerjakan soal dengan tenang, pilih posisi duduk ternyaman.","9. Senantiasa jaga hubungan baik, dan juga senantiasa berdoa dan meminta doa kepada orang-orang terdekat.","Kesalahan di 2025:","Prepare: Tidak sering mencatat, tidak melatih critical thinking dan problem solving, lumayan takut astronomi.","Compete: Waktu mepet untuk beberapa soal sehingga berujung asal jawab, membuang waktu di beberapa soal.","3. OSN-SEMI FINAL","Kesalahan 2026:\nMalu bertanya wkkw, praktik kurang cepat terus kurang rapi juga di beberapa bidang."],SEEDS=["Pengenalan aksara Lontara Bugis lewat kamera","Kamus Bugis digital dengan pelafalan","Model pasang surut sederhana untuk nelayan","Klasifikasi jenis batuan dari foto","Peta titik banjir dari laporan warga","Sensor murah untuk kualitas air sungai","Aplikasi hafalan dengan pengulangan berjarak","Pengaruh jam tidur terhadap hafalan di asrama","Game kosakata Arab untuk pemula","Jadwal piket asrama dengan algoritma greedy"],STAGE=['Ide','Rumusan masalah','Hipotesis','Ambil data','Laporan'];
+const UI={theme:'auto',mode:'auto',op:96,r:20,fs:100,acc:'',hide:{heat:1,wheel:1,cal:1,money:1},order:['hero','pray','time','today','focus','brain','word','photo','heat','wheel','cal','money'],sel:'',zen:0,lg:0,shortcuts:[]};
+const merge=o=>{o=o||{};const s={...structuredClone(DEF),todo:[],photos:[],study:[],known:{},pkd:[],player:'',ideas:[],...o};s.p={...DEF.p,...o.p};s.keys={...DEF.keys,...o.keys};s.ui={...UI,...o.ui};return s};
+let S;try{S=merge(JSON.parse(localStorage.getItem(K)))}catch{S=merge()}
+const idb=new Promise(r=>{try{const q=indexedDB.open('rihlah',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>r(q.result);q.onerror=()=>r()}catch{r()}});
+const put=async(k,v)=>{const d=await idb;d&&d.transaction('kv','readwrite').objectStore('kv').put(v,k)};
+const get=async k=>{const d=await idb;return d&&new Promise(r=>{const q=d.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r()})};
+let pushT;const save=()=>{S.ts=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch{}put('state',S);if(WEB){clearTimeout(pushT);pushT=setTimeout(()=>fetch('data',{method:'POST',body:JSON.stringify(S)}).catch(()=>{}),500)}};
+const ymd=(d=new Date())=>d.toLocaleDateString('en-CA'),today=()=>ymd(),addD=n=>{const d=new Date();d.setDate(d.getDate()+n);return d},days=n=>[...Array(n)].map((_,i)=>ymd(addD(i-n+1))),hm=()=>new Date().toTimeString().slice(0,5),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const blank=()=>({pr:[],h:{},water:0,sleep:0,mood:0,focus:0,pages:0,note:'',done:0}),R=d=>S.log[d||today()]||blank(),L=()=>S.log[today()]||(S.log[today()]=blank()),nPr=x=>x.pr.filter(Boolean).length;
+const score=d=>{const x=R(d);return Math.round(nPr(x)*8+Math.min(x.focus,50)*.3+Math.min(x.done,3)*10+S.habits.filter(h=>x.h[h]).length/(S.habits.length||1)*15)};
+const sum=(ds,f)=>ds.reduce((a,d)=>a+(f(R(d))||0),0),week=f=>sum(days(7),f),prev=f=>sum(days(14).slice(0,7),f),delta=(a,b)=>`${a>=b?'+':''}${a-b} dari 7 hari sebelumnya`;
+const pct=n=>Math.max(0,Math.min(100,Math.round(n))),avg=a=>a.length?a.reduce((x,y)=>x+(+y||0),0)/a.length:0,learned=l=>Object.keys(S.known).filter(k=>k.startsWith(l+':')).length;
+const t=k=>T[k]?T[k][{id:0,en:1,ar:2}[S.p.lang]]:k,esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),rp=n=>'Rp'+n.toLocaleString('id-ID');
+const hijri=()=>new Intl.DateTimeFormat('id-ID-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(new Date());
+const P=(title,body,[r,c],cls='',note='',st='')=>`<section class="p ${cls}" style="grid-area:span ${r}/span ${c};${st}"><h2>${title}${note?`<small>${note}</small>`:''}</h2>${body}</section>`;
+const bars=(v,l,c)=>{const m=Math.max(...v,1),w=300/v.length;return`<svg class="c" viewBox="0 0 300 130" role="img" aria-label="${l.map((x,i)=>x+': '+v[i]).join(', ')}">${v.map((n,i)=>{const h=n/m*88,x=i*w+w/2;return`<rect x="${x-w*.31}" y="${106-h}" width="${w*.62}" height="${h}" rx="3" fill="${c}"/><text x="${x}" y="${101-h}" font-size="9" font-weight="800" text-anchor="middle" fill="currentColor">${n||''}</text><text x="${x}" y="119" font-size="8.5" text-anchor="middle" fill="currentColor">${l[i]}</text>`}).join('')}<path d="M0 106H300" stroke="currentColor" stroke-opacity=".3"/></svg>`};
+const line=(v,c)=>{const m=Math.max(...v,1),lo=Math.min(...v,0),p=v.map((n,i)=>[i/Math.max(v.length-1,1)*290+4,96-(n-lo)/(m-lo||1)*76]),e=p.at(-1);return`<svg class="c" viewBox="0 0 300 110" role="img" aria-label="${v.join(', ')}"><path d="M${p.join('L')}L${e[0]},100L4,100Z" fill="${c}" opacity=".18"/><path d="M${p.join('L')}" fill="none" stroke="${c}" stroke-width="2.4"/><circle cx="${e[0]}" cy="${e[1]}" r="3.5" fill="${c}"/><text x="${e[0]}" y="${e[1]-8}" font-size="10" font-weight="800" text-anchor="end" fill="currentColor">${v.at(-1).toLocaleString('id-ID')}</text><text x="4" y="10" font-size="9" fill="currentColor">tertinggi ${m.toLocaleString('id-ID')}</text></svg>`};
+const hbars=(d,c,max)=>{const m=max||Math.max(...d.map(x=>x[1]),1);return d.map(([k,v,x])=>`<div style="display:grid;grid-template-columns:minmax(0,8rem) 1fr auto;gap:.5rem;align-items:center;font-size:.82rem"><span>${esc(k)}</span><span style="height:.6rem;border-radius:9px;background:var(--line)"><span style="display:block;height:100%;border-radius:9px;width:${v/m*100}%;background:${c}"></span></span><b>${x??v}</b></div>`).join('')};
+const radar=d=>{const p=(i,r)=>{const a=i/d.length*6.283-1.571;return[150+Math.cos(a)*r,100+Math.sin(a)*r]};return`<svg class="c" viewBox="0 0 300 200">${[25,50,75].map(r=>`<polygon points="${d.map((_,i)=>p(i,r))}" fill="none" stroke="currentColor" stroke-opacity=".16"/>`).join('')}<polygon points="${d.map((x,i)=>p(i,2+x[1]*.73))}" fill="#c2410c" fill-opacity=".3" stroke="#e8590c" stroke-width="2"/>${d.map((x,i)=>{const[a,b]=p(i,89);return`<text x="${a}" y="${b}" font-size="9" text-anchor="middle" fill="currentColor">${esc(x[0])} ${x[1]}</text>`}).join('')}</svg>`};
+const scatter=a=>`<svg class="c" viewBox="0 0 300 150" role="img" aria-label="Jam tidur terhadap mood">${[1,2,3,4,5].map(i=>`<text x="4" y="${140-i*24}" font-size="9" fill="currentColor">${i}</text>`).join('')}${[2,4,6,8,10].map(h=>`<text x="${20+h*26}" y="149" font-size="9" fill="currentColor">${h} j</text>`).join('')}${a.map(([s,m])=>`<circle cx="${20+Math.min(s,10.5)*26}" cy="${137-m*24}" r="5" fill="#0f9488" opacity=".75"/>`).join('')}</svg>`;
+const task=x=>`<li><label><input type="checkbox" data-tk="${x.i}" ${x.x?'checked':''}><span class="${x.x?'done':''}" dir="auto">${esc(x.t)}</span></label><button class="x" data-a="del:${x.i}" aria-label="Hapus tugas">×</button><ul>${x.s.map((s,j)=>`<li><label><input type="checkbox" data-sub="${x.i}:${j}" ${s.x?'checked':''}><span class="${s.x?'done':''}">${esc(s.t)}</span></label></li>`).join('')}<li><input data-addsub="${x.i}" placeholder="+ subtugas" aria-label="Tambah subtugas"></li></ul></li>`;
+const tasks=d=>`<ul class="tl">${S.todo.filter(x=>x.d==d).map(task).join('')}</ul><input data-addtask="${d}" placeholder="Tambah tugas, tekan Enter" aria-label="Tambah tugas">`;
+const cal=big=>{const sel=S.ui.sel||today(),b=new Date(sel+'T12:00'),y=b.getFullYear(),m=b.getMonth(),n=new Date(y,m+1,0).getDate();return`<div class="r"><button class="b o" data-a="month:-1" aria-label="Bulan sebelumnya">‹</button><b>${b.toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</b><button class="b o" data-a="month:1" aria-label="Bulan berikutnya">›</button></div><div class="cal">${['Sen','Sel','Rab','Kam','Jum','Sab','Min'].map(x=>`<span class="sub">${x}</span>`).join('')}${'<span></span>'.repeat((new Date(y,m,1).getDay()+6)%7)}${[...Array(n)].map((_,i)=>{const d=ymd(new Date(y,m,i+1,12)),a=S.todo.filter(x=>x.d==d);return`<button class="${d==today()?'now':''} ${d==sel?'sel':''}" data-a="sel:${d}">${i+1}${S.ev[d]?`<i>${esc(S.ev[d])}</i>`:''}${big?a.slice(0,3).map(x=>`<i class="${x.x?'done':''}">${esc(x.t)}</i>`).join(''):a.length?`<i>${a.length} tugas</i>`:''}</button>`}).join('')}</div>`};
+const PR=['Subuh','Dzuhur','Ashar','Maghrib','Isya'],PK=['Fajr','Dhuhr','Asr','Maghrib','Isha'],pt=k=>S.pt?S.pt[k].slice(0,5):'--:--';
+const nextPr=()=>{if(!S.pt)return['Sholat','--:--','butuh internet'];let i=PK.findIndex(k=>pt(k)>hm());if(i<0)i=0;const[h,m]=pt(PK[i]).split(':').map(Number),n=new Date();let d=h*60+m-n.getHours()*60-n.getMinutes();if(d<=0)d+=1440;return[PR[i],pt(PK[i]),`${d/60|0} jam ${d%60} menit lagi`]};
+const prayList=()=>`<ul>${PR.map((n,i)=>`<li><label><input type="checkbox" data-pr="${i}" ${R().pr[i]?'checked':''}>${n}<b style="margin-inline-start:auto">${pt(PK[i])}</b></label></li>`).join('')}</ul>`;
+const prHeat=()=>{const d=days(14);return`<table><tr><th></th>${d.map(x=>`<td class="sub">${x.slice(8)}</td>`).join('')}<th>%</th></tr>${PR.map((n,i)=>`<tr><th>${n}</th>${d.map(x=>`<td><span role="img" aria-label="${R(x).pr[i]?'sudah':'belum'}" style="display:block;height:1.1rem;border-radius:5px;background:${R(x).pr[i]?'#0f9488':'var(--line)'}"></span></td>`).join('')}<td>${Math.round(d.filter(x=>R(x).pr[i]).length/.14)}</td></tr>`).join('')}</table>`};
+const SKY={night:'linear-gradient(#040918,#0d2440 60%,#11404a)',dawn:'linear-gradient(#0b1d3a,#2a5674 48%,#e6a17d)',morning:'linear-gradient(#2a78c2,#8cc8ec 60%,#ffe0ab)',noon:'linear-gradient(#135ca8,#4fa6e2 55%,#cbecfa)',asar:'linear-gradient(#2f5c92,#d18f4f 62%,#f5d59c)',dusk:'linear-gradient(#10204a,#a93545 55%,#f0923f)'};
+const THEMES={auto:['Langit sholat'],paper:['Kertas','#ebe1cf','day'],noir:['Noir','#050505','night'],rose:['Mawar','linear-gradient(160deg,#f4b9bd,#f3d6a8)','day'],forest:['Rimba','linear-gradient(165deg,#052a20,#3a7a55)','night'],ocean:['Laut','linear-gradient(165deg,#032544,#1c9096)','night'],senja:['Senja','linear-gradient(#10204a,#a93545 55%,#f0923f)','night']};
+function sky(){const d=document.documentElement,n=hm(),f=S.pt?k=>pt(k):k=>({Fajr:'04:45',Sunrise:'06:00',Dhuhr:'12:00',Asr:'15:25',Maghrib:'18:10',Isha:'19:25'})[k],ph=n<f('Fajr')||n>=f('Isha')?'night':n<f('Sunrise')?'dawn':n<'10:30'?'morning':n<f('Asr')?'noon':n<f('Maghrib')?'asar':'dusk',th=THEMES[S.ui.theme]||THEMES.auto;d.style.setProperty('--sky',th[1]||SKY[ph]);d.dataset.p=ph;d.dataset.s=S.ui.mode!='auto'?S.ui.mode:th[2]||(/night|dawn|dusk/.test(ph)?'night':'day');const min=s=>+s.slice(0,2)*60+ +s.slice(3,5),k=Math.max(0,Math.min(1,(min(n)-min(f('Fajr')))/(min(f('Isha'))-min(f('Fajr'))))),o=$('#orb');o.style.left=(ph=='night'?80:8+k*82)+'%';o.style.top=(ph=='night'?9:44-Math.sin(k*Math.PI)*36)+'%';o.style.display=th[1]?'none':''}
+const vars=()=>{const s=document.documentElement.style,u=S.ui;s.setProperty('--op',u.op/100);s.setProperty('--r',u.r+'px');s.setProperty('--fs',u.fs/100);u.acc?s.setProperty('--acc',u.acc):s.removeProperty('--acc')};
+const embed=u=>{let m;if(m=u.match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/|live\/)([\w-]{11})/))return'https://www.youtube-nocookie.com/embed/'+m[1];if(m=u.match(/[?&]list=([\w-]+)/))return'https://www.youtube-nocookie.com/embed/videoseries?list='+m[1];if(m=u.match(/spotify\.com\/(?:intl-\w+\/)?(track|album|playlist|episode|show|artist)\/(\w+)/))return`https://open.spotify.com/embed/${m[1]}/${m[2]}`;return''};
+let cur='';function dock(){const d=$('#dock'),src=embed(S.player),s=$('#slot');if(src!=cur){cur=src;d.innerHTML=src?`<iframe src="${src}" title="Pemutar" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>`:''}if(!src)d.style.cssText='display:none';else if(s){const r=s.getBoundingClientRect();d.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`}else d.style.cssText='right:1rem;bottom:3.8rem;width:19rem;height:80px'}
+let ac;function noise(){if(ac){ac.close();ac=0;return}ac=new AudioContext();const b=ac.createBuffer(1,ac.sampleRate*6,ac.sampleRate),a=b.getChannelData(0);let l=0;for(let i=0;i<a.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;a[i]=l*3}const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.loop=true;g.gain.value=.3;s.connect(g).connect(ac.destination);s.start()}
+const left=()=>S.tm?Math.max(0,Math.round((S.tm.end-Date.now())/1000)):1500;
+const ring=()=>{const x=S.tm,l=left(),f=x?1-l/(x.len*60):0;return`<svg class="c" viewBox="0 0 200 200" role="timer"><circle cx="100" cy="100" r="86" fill="none" stroke="currentColor" stroke-opacity=".13" stroke-width="12"/><circle cx="100" cy="100" r="86" fill="none" style="stroke:var(--acc)" stroke-width="12" stroke-dasharray="${f*540} 540" transform="rotate(-90 100 100)"/><text x="100" y="110" text-anchor="middle" font-size="40" font-weight="800" fill="currentColor">${String(l/60|0).padStart(2,'0')}:${String(l%60).padStart(2,'0')}</text><text x="100" y="136" text-anchor="middle" font-size="12" fill="currentColor">${x?esc(x.sub):'siap fokus'}</text></svg>`};
+const pts=[],edges=[];let rot=.6,hit=[];
+{let s=7;const rn=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<420;i++){const u=rn()*2-1,a=rn()*6.283,q=Math.sqrt(1-u*u),k=(.8+.2*rn())*(1+.1*Math.sin(7*a)*Math.sin(11*u));let x=q*Math.cos(a)*k*.9,y=-u*k*.74,z=q*Math.sin(a)*k*1.18;x+=Math.sign(x)*.08;if(y>.42)y=.42+(y-.42)*.3;pts.push([x,y,z])}for(let i=0;i<34;i++)pts.push([(rn()-.5)*.16,.45+i/80,-.45+rn()*.14+i/220]);pts.forEach((p,i)=>pts.map((q,j)=>[Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]),j]).sort((a,b)=>a[0]-b[0]).slice(1,4).forEach(([,j])=>{if(j>i)edges.push([i,j])}))}
+const skills=()=>{const w=days(7),inc=S.money.reduce((a,x)=>a+Math.max(x.a,0),0),bal=S.money.reduce((a,x)=>a+x.a,0);return[['Informatika','osn',avg(PKD.map((_,i)=>S.pkd[i])),[0,-.15,.62],'#fb923c'],['C++','osn',S.goals['C++'],[.48,-.38,.2],'#fdba74'],['Graf dan DP','osn',avg([S.goals.DP,S.goals.Graph]),[.55,.05,-.35],'#f87171'],['Matematika','osn',S.goals.Matdis,[.22,-.52,-.3],'#facc15'],['Sholat','deen',sum(w,nPr)/.35,[-.48,-.3,.3],'#34d399'],["Al-Qur’an",'deen',sum(w,x=>x.pages)*5,[-.25,-.52,-.28],'#6ee7b7'],['Arab','lang',learned(0)/2,[-.6,.1,-.1],'#38bdf8'],['Inggris','lang',learned(3)/2,[-.35,.15,.55],'#7dd3fc'],['Bugis','lang',learned(2)/2,[-.2,.05,-.65],'#bae6fd'],['Fokus','study',sum(w,x=>x.focus)/3.5,[.02,-.66,.12],'#fda4af'],['Sehat','stats',sum(w,x=>x.water)/.56,[.35,.25,.45],'#a7f3d0'],['Keuangan','money',inc?bal/inc*100:0,[.28,.25,-.5],'#fde68a']].map(a=>(a[2]=pct(a[2]||0),a))};
+function brain(){const c=$('canvas');if(!c)return;const w=c.clientWidth,h=c.clientHeight;if(c.width!=w||c.height!=h){c.width=w;c.height=h}const g=c.getContext('2d'),r0=Math.min(w/2.8,h/2),ca=Math.cos(rot),sa=Math.sin(rot),pj=([x,y,z])=>{const X=x*ca-z*sa,Z=x*sa+z*ca,f=3.4/(3.4-Z);return[w/2+X*r0*f,h/2+y*r0*f,Z,f]},Q2=pts.map(pj),al=z=>Math.max(.07,Math.min(1,(z+1.2)/2.2)),now=Date.now()/1000;g.clearRect(0,0,w,h);g.lineWidth=.7;edges.forEach(([i,j])=>{g.strokeStyle=`rgba(140,172,220,${al(Q2[i][2])*.34})`;g.beginPath();g.moveTo(Q2[i][0],Q2[i][1]);g.lineTo(Q2[j][0],Q2[j][1]);g.stroke()});Q2.forEach(([x,y,z,f])=>{g.fillStyle=`rgba(216,230,255,${al(z)*.8})`;g.fillRect(x-f*.8,y-f*.8,f*1.6,f*1.6)});for(let k=0;k<46;k++){const[i,j]=edges[k*97%edges.length],u=(now*.7+k*.137)%1,a=Q2[i],b=Q2[j];g.fillStyle=`rgba(255,232,180,${al(a[2])})`;g.fillRect(a[0]+(b[0]-a[0])*u-1.2,a[1]+(b[1]-a[1])*u-1.2,2.4,2.4)}
+const sk=skills().map(s=>[s,pj(s[3])]);hit=sk.map(([s,p])=>[p[0],p[1],s[1]]);sk.forEach(([s,p],i)=>{const q=sk[(i+1)%sk.length][1],mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2-26,u=(now*.35+i*.21)%1,v=1-u;g.strokeStyle=s[4]+'77';g.lineWidth=1.2;g.beginPath();g.moveTo(p[0],p[1]);g.quadraticCurveTo(mx,my,q[0],q[1]);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(v*v*p[0]+2*v*u*mx+u*u*q[0],v*v*p[1]+2*v*u*my+u*u*q[1],1.8,0,7);g.fill()});
+sk.sort((a,b)=>a[1][2]-b[1][2]).forEach(([s,[x,y,z,f]])=>{const r=(3.5+s[2]/14)*f;g.globalAlpha=Math.max(.5,al(z));g.strokeStyle=s[4];g.lineWidth=.9;for(let d=0;d<8;d++){const a=d*.8+s[0].length,l=r*(2+d%3*.6);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a+.55)*l*.6,y+Math.sin(a+.55)*l*.6,x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}g.fillStyle=s[4];g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle='#fff';g.font='700 12px sans-serif';g.fillText(`${s[0]} ${s[2]}%`,x+r+6,y+4);g.globalAlpha=1})}
+let card=-1,flip=0,q='';
+const vtable=()=>{const l=S.ui.lg,f=l==1?3:1,s=q.toLowerCase();return`<table>${VOC.filter(r=>r[l]&&(r[f]+' '+r[l]).toLowerCase().includes(s)).slice(0,80).map(r=>`<tr><td>${esc(r[f])}</td><td dir="auto"><b>${esc(r[l])}</b></td></tr>`).join('')}</table>`};
+const wheel=()=>{const w=days(7),inc=S.money.reduce((a,x)=>a+Math.max(x.a,0),0),bal=S.money.reduce((a,x)=>a+x.a,0);return[['Ibadah',sum(w,nPr)/.35],['OSN',avg(PKD.map((_,i)=>S.pkd[i]))],['Bahasa',Object.keys(S.known).length/2],['Sehat',sum(w,x=>x.water)/.56],['Fokus',sum(w,x=>x.focus)/3.5],['Uang',inc?bal/inc*100:0]].map(([k,v])=>[k,pct(v)])};
+const WN={hero:'Skor dan sapaan',pray:'Sholat berikutnya',time:'Jam dan cuaca',today:'Tugas hari ini',focus:'Grafik fokus',brain:'Otak skill',word:'Kata hari ini',photo:'Foto',heat:'Jejak harian',wheel:'Roda hidup',cal:'Kalender',money:'Saldo'};
+const W={
+hero:()=>{const h=new Date().getHours(),now=S.sch[S.p.mode].split('\n').filter(l=>l.slice(0,5)<=hm()).at(-1)||'';return P(`Selamat ${h<11?'pagi':h<15?'siang':h<18?'sore':'malam'}, ${esc(S.p.name)}`,`<div class="r" style="gap:1.2rem;flex-wrap:nowrap"><span class="num">${score()}<small style="font-size:1rem">/100</small></span><div>Sholat ${nPr(R())}/5, fokus ${R().focus} menit, ${R().done} tugas selesai.<br><span class="sub">Sekarang: ${esc(now)}</span></div></div><input id="quick" aria-label="Ketik cepat" placeholder="Ctrl+K: nama tugas, atau keluar 15000 jajan">`,[2,5],'g','','--a:#8f2f0c;--b:#c2410c')},
+pray:()=>{const[n,x,i]=nextPr();return P(t('prayer'),`<span class="num">${x}</span><p>${n}, ${i}</p><div class="r">${PR.map((n,i)=>`<label><input type="checkbox" data-pr="${i}" ${R().pr[i]?'checked':''}>${n}</label>`).join('')}</div>`,[2,3],'g','','--a:#0f766e;--b:#103f3c')},
+time:()=>{const w=S.wx,c=w?.current,d=w?.daily;return P(`<span id="clk" class="num">${hm()}</span>`,`<p class="sub">${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})}, ${hijri()}</p>${c&&d?`<p><b>${esc(S.p.city)} ${Math.round(c.temperature_2m)}°C</b>, lembap ${c.relative_humidity_2m}%</p><table><tr>${d.time.map(x=>`<th>${new Date(x).toLocaleDateString('id-ID',{weekday:'short'})}</th>`).join('')}</tr><tr>${d.temperature_2m_max.map(x=>`<td>${Math.round(x)}°</td>`).join('')}</tr><tr>${d.precipitation_probability_max.map(x=>`<td class="sub">${x}%</td>`).join('')}</tr></table>`:'<p class="sub">Cuaca butuh internet.</p>'}`,[2,4])},
+today:()=>P(t('tasks'),tasks(today()),[4,4],'',`${S.todo.filter(x=>x.d==today()&&x.x).length}/${S.todo.filter(x=>x.d==today()).length}`),
+focus:()=>P('Fokus 7 hari',bars(days(7).map(d=>R(d).focus),days(7).map(d=>new Date(d).toLocaleDateString('id-ID',{weekday:'short'})),'#0f9488'),[2,4],'',`${week(x=>x.focus)} menit`),
+brain:()=>P(t('brain'),'<canvas aria-label="Peta skill 3D"></canvas>',[2,4]),
+word:()=>{const r=VOC[Math.floor(Date.now()/864e5)%VOC.length],l=S.ui.lg==1?3:S.ui.lg,w=r[l]||r[0];return P('Kata hari ini',`<p class="sub">${esc(r[1])}</p><p class="num" dir="auto">${esc(w)}</p><div class="r"><button class="b" data-a="say:${esc(w)}">Dengar</button></div>`,[2,4],'g',LG[l][0],'--a:#1d4ed8;--b:#075985')},
+photo:()=>{const p=S.photos;return P('Foto',p.length?`<div class="img" role="img" aria-label="Foto kamu" style="background-image:url(${p[Math.floor(Date.now()/6e4)%p.length]})"></div>`:'<p class="sub">Unggah foto di menu Tampilan.</p>',[2,4])},
+heat:()=>P(t('heat'),`<div style="display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:3px;flex:1">${days(119).map(d=>`<span title="${d}: ${score(d)}" style="border-radius:3px;background:rgba(15,148,136,${.12+score(d)/115})"></span>`).join('')}</div>`,[2,4],'','17 minggu'),
+wheel:()=>P(t('wheel'),radar(wheel()),[2,4],'','7 hari'),
+cal:()=>P(t('cal'),cal(false),[4,4]),
+money:()=>P(t('bal'),`<span class="num">${rp(S.money.reduce((a,x)=>a+x.a,0))}</span>`,[2,4])};
+const VIEW={
+home:()=>S.ui.order.filter(k=>!S.ui.hide[k]&&W[k]).map(k=>W[k]().replace('<section ',`<section data-w="${k}" `)).join(''),
+board:()=>P(t('board'),`<div style="display:grid;grid-template-columns:repeat(7,minmax(13rem,1fr));gap:.7rem;overflow:auto;flex:1">${[0,1,2,3,4,5,6].map(i=>{const d=addD(i),k=ymd(d),a=S.todo.filter(x=>x.d==k);return`<div style="overflow:auto"><h2>${d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric'})}<small>${a.filter(x=>x.x).length}/${a.length}</small></h2>${tasks(k)}</div>`}).join('')}</div>`,[6,12]),
+cal:()=>{const s=S.ui.sel||today();return P(t('cal'),cal(true),[6,8])+P(new Date(s+'T12:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'}),`${tasks(s)}<input data-add="ev" aria-label="Acara" placeholder="Tambah acara di tanggal ini">`,[6,4])},
+study:()=>{const w=days(7),by={};S.study.filter(x=>w.includes(x.d)).forEach(x=>by[x.s]=(by[x.s]||0)+x.m);return P(t('focus'),`<div id="ring" style="flex:1;display:flex;min-height:0">${ring()}</div><select id="sub" aria-label="Mapel">${['OSN Informatika','OSN Kebumian','Kimia','Bahasa','Al-Qur’an','Sekolah'].map(s=>`<option>${s}</option>`).join('')}</select><div class="r"><button class="b" data-a="tm:25">25 menit</button><button class="b" data-a="tm:50">50 menit</button><button class="b o" data-a="tm:0">Stop</button></div>`,[4,4])+P('Pemutar',`<input id="url" aria-label="Link YouTube atau Spotify" placeholder="Tempel link YouTube atau Spotify" value="${esc(S.player)}"><div id="slot" style="flex:1;min-height:8rem;border-radius:14px;background:var(--line)"></div><div class="r"><button class="b o" data-a="noise">Nyala/mati brown noise</button></div>`,[4,8])+P(t('tasks'),tasks(today()),[2,4])+P(t('dump'),`<textarea data-b="dump" aria-label="Catatan">${esc(S.dump)}</textarea>`,[2,4])+P('Belajar per mapel (menit)',hbars(Object.entries(by),'#e8590c'),[2,4],'','7 hari')},
+osn:()=>P('Buku PKD TOKI',PKD.map((n,i)=>`<label>${i+1}. ${esc(n)} (${S.pkd[i]||0}%)<input type="range" data-b="pkd.${i}" value="${S.pkd[i]||0}"></label>`).join(''),[6,4],'',S.p.target?`H-${Math.ceil((new Date(S.p.target)-Date.now())/864e5)}`:'atur target di Tampilan')+P(t('road'),`<table><tr><th></th><th>Persiapan</th><th>Saat lomba</th><th>Jangan ulangi</th></tr>${ROAD.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table>`,[3,8])+P(t('oplan'),`<table>${PLAN.map(x=>`<tr><th>${x[0]}</th><td>${x[1]}</td></tr>`).join('')}</table><input id="num" type="number" placeholder="Desimal ke biner dan hex" aria-label="Konversi basis"><b id="conv"></b>`,[3,4])+P('Catatan strategi Kebumian',`<ul>${KEB.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,[3,4]),
+deen:()=>P(t('prayer'),prayList(),[3,4])+P(t('pweek'),prHeat(),[3,8],'','14 hari')+P(t('quran'),`<span class="num">${R().pages}</span><div class="r"><button class="b" data-a="page:1">+1 halaman</button><button class="b o" data-a="page:-1">-1</button></div>${bars(days(7).map(d=>R(d).pages),days(7).map(d=>d.slice(8)),'#0f9488')}`,[3,4])+P(t('hafal'),`<ul>${S.hafal.map((h,i)=>`<li><label><input type="checkbox" data-hf="${i}" ${h.d?'checked':''}><span dir="auto">${esc(h.t)}</span></label></li>`).join('')}</ul><input data-add="hafal" placeholder="Tambah surah atau doa" aria-label="Tambah hafalan">`,[3,4])+P('Ayat',`<p dir="rtl" lang="ar" style="font:2rem Amiri,serif">رَبِّ زِدْنِي عِلْمًا</p><p>Ya Tuhanku, tambahkanlah ilmu kepadaku. (Thaha: 114)</p><p dir="rtl" lang="ar" style="font:2rem Amiri,serif">فَإِنَّ مَعَ الْعُسْرِ يُسْرًا</p><p>Maka sesungguhnya bersama kesulitan ada kemudahan. (Al-Insyirah: 5)</p>`,[3,4],'g','','--a:#0f766e;--b:#103f3c'),
+lang:()=>{const l=S.ui.lg,f=l==1?3:1;if(card<0){const a=VOC.map((_,i)=>i).filter(i=>VOC[i][l]&&!S.known[l+':'+i]);card=a.length?a[Math.random()*a.length|0]:0}const c=VOC[card];return`<section class="p" style="grid-area:span 1/span 12"><div class="r">${LG.map((x,i)=>`<button class="b ${i==l?'':'o'}" data-a="lg:${i}">${x[0]}</button>`).join('')}</div></section>`+P(t('card'),`<p class="sub">${esc(c[f])}</p><p class="num" dir="auto">${flip?esc(c[l]):'?'}</p><div class="r">${flip?`<button class="b" data-a="next:1">Sudah hafal</button><button class="b o" data-a="next:0">Ulang nanti</button><button class="b o" data-a="say:${esc(c[l])}">Dengar</button>`:'<button class="b" data-a="flip">Lihat jawaban</button>'}</div>`,[3,4],'g','','--a:#1d4ed8;--b:#075985')+P(t('phrase'),`<table>${LG[l][3].split('|').map((p,i)=>`<tr><td>${ID[i]}</td><td dir="auto"><b>${p}</b></td><td><button class="b o" data-a="say:${esc(p)}">Dengar</button></td></tr>`).join('')}</table>`,[3,4])+P(`Kamus ${LG[l][0]}`,`<input id="q" placeholder="Cari kata" aria-label="Cari kata" value="${esc(q)}"><div id="vt">${vtable()}</div>`,[5,4],'',`${VOC.filter(r=>r[l]).length} kata`)+P('Kata yang sudah hafal',hbars(LG.map((x,i)=>[x[0],learned(i)]),'#2563eb'),[2,8])},
+stats:()=>{const d=days(30),e=days(14),x=R();return P('Skor 30 hari',line(d.map(score),'#e8590c'),[2,6],'',`rata-rata ${Math.round(d.reduce((a,y)=>a+score(y),0)/30)}`)+P('Menit fokus 14 hari',bars(e.map(y=>R(y).focus),e.map(y=>y.slice(8)),'#0f9488'),[2,6],'',delta(week(y=>y.focus),prev(y=>y.focus)))+P('Hari ini',`<ul>${S.habits.map((h,i)=>`<li><label><input type="checkbox" data-hab="${i}" ${x.h[h]?'checked':''}>${esc(h)}</label></li>`).join('')}</ul><input data-add="habit" placeholder="Tambah kebiasaan" aria-label="Tambah kebiasaan"><div class="r">Air ${x.water} gelas<button class="b o" data-a="water:1">+1</button><button class="b o" data-a="water:-1">-1</button></div><label>Tidur (jam)<input type="number" data-b="day.sleep" value="${x.sleep||''}"></label><div class="r">Mood${[1,2,3,4,5].map(n=>`<button class="b ${x.mood==n?'':'o'}" data-a="mood:${n}">${n}</button>`).join('')}</div><textarea data-b="day.note" aria-label="Jurnal" placeholder="Jurnal hari ini">${esc(x.note)}</textarea>`,[4,4])+P(t('wheel'),radar(wheel()),[2,4],'','7 hari')+P('Peta bab PKD',radar(PKD.map((_,i)=>['Bab '+(i+1),+S.pkd[i]||0])),[2,4])+P('Tidur dan mood',scatter(d.map(y=>[R(y).sleep,R(y).mood]).filter(p=>p[0]&&p[1])),[2,4],'','30 hari')+P('Buku, lencana, reset',`${S.books.map((b,i)=>`<div class="r"><span style="flex:1">${esc(b.t)}</span><small>${b.p}/${b.n}</small><button class="b o" data-a="read:${i}">+10</button></div>`).join('')}<input data-add="book" placeholder="Judul buku 300" aria-label="Tambah buku">${[['Sholat 5/5 sehari',Object.values(S.log).some(y=>nPr(y)==5)],['500 menit fokus',Object.values(S.log).reduce((a,y)=>a+y.focus,0)>=500],['100 kosakata',Object.keys(S.known).length>=100],['Tamat satu buku',S.books.some(b=>b.p>=b.n)]].map(([n,v])=>`<div class="${v?'':'sub'}">${v?'Tercapai':'Belum'}: ${n}</div>`).join('')}<ul>${S.reset.map((r,i)=>`<li><label><input type="checkbox" data-rs="${i}" ${r.d?'checked':''}>${esc(r.t)}</label></li>`).join('')}</ul>`,[2,4])},
+money:()=>{let b=0;const run=S.money.map(x=>b+=x.a),c={};S.money.forEach(x=>{if(x.a<0)c[x.c]=(c[x.c]||0)-x.a});const mo=[...Array(6)].map((_,i)=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-5+i);return ymd(d).slice(0,7)});return P(t('cash'),`<input id="amt" type="number" placeholder="Jumlah rupiah" aria-label="Jumlah"><select id="cat" aria-label="Kategori">${['Jajan','Buku','Transport','Sedekah','Tabungan','Kiriman','Lainnya'].map(x=>`<option>${x}</option>`).join('')}</select><div class="r"><button class="b" data-a="mn:1">Masuk</button><button class="b o" data-a="mn:-1">Keluar</button></div>`,[2,4])+P(t('bal'),`<span class="num">${rp(b)}</span>${line([0,...run],'#16a34a')}`,[2,8])+P(t('cat'),hbars(Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,v,rp(v)]),'#e11d48'),[4,4])+P(t('table'),`<table>${S.money.map((x,i)=>`<tr><td>${x.d.slice(5)}</td><td>${esc(x.c)}</td><td>${rp(x.a)}</td><td><button class="x" data-a="mdel:${i}" aria-label="Hapus">×</button></td></tr>`).reverse().join('')}</table>`,[4,4])+P('Pengeluaran per bulan',bars(mo.map(m=>Math.round(-S.money.filter(x=>x.a<0&&x.d.startsWith(m)).reduce((a,x)=>a+x.a,0)/1000)),mo.map(m=>m.slice(5)),'#ca8a04'),[4,4],'','ribu rupiah')},
+brain:()=>P(t('brain'),'<canvas aria-label="Peta skill 3D"></canvas>',[6,9],'','seret untuk memutar, klik skill untuk membuka')+P('Level skill',hbars(skills().map(s=>[s[0],s[2],s[2]+'%']),'#0f9488',100),[6,3]),
+lab:()=>P(t('lab'),`<div class="r" style="flex-wrap:nowrap"><input data-add="idea" placeholder="Tulis ide riset, tekan Enter" aria-label="Ide riset baru"><button class="b" data-a="seed" style="white-space:nowrap">Beri saya ide</button></div>${S.ideas.map((x,i)=>`<div style="background:var(--line);border-radius:12px;padding:.6rem;display:grid;gap:.35rem"><div class="r"><b style="flex:1">${esc(x.t)}</b><span class="sub">${STAGE[x.st]}</span><button class="x" data-a="idel:${i}" aria-label="Hapus ide">×</button></div><input data-b="ideas.${i}.q" placeholder="Rumusan masalah" aria-label="Rumusan masalah" value="${esc(x.q)}"><input data-b="ideas.${i}.h" placeholder="Hipotesis" aria-label="Hipotesis" value="${esc(x.h)}"><label>Tahap<input type="range" min="0" max="4" data-b="ideas.${i}.st" value="${x.st}"></label></div>`).join('')}`,[6,8])+P('Ide per tahap',hbars(STAGE.map((s,k)=>[s,S.ideas.filter(x=>x.st==k).length]),'#0f9488'),[6,4]),
+apps:()=>P(t('apps'),`<div class="tiles">${[['TLX TOKI','https://tlx.toki.id'],['Bebras','https://latihan.bebras.or.id'],['Code Forces','https://codeforces.com'],['At Coder','https://atcoder.jp'],['Code Chef','https://codechef.com'],['CSES','https://cses.fi/problemset'],['USACO Guide','https://usaco.guide'],['Visu Algo','https://visualgo.net'],['Pejuang OSN','https://pejuangosn.com'],['Puspresnas','https://pusatprestasinasional.kemdikbud.go.id'],['Google Calendar','https://calendar.google.com'],['Spotify','https://open.spotify.com'],['YouTube','https://youtube.com'],...S.ui.shortcuts].map(([n,u],i)=>`<a href="${esc(u)}" target="_blank" rel="noreferrer"><b style="background:linear-gradient(150deg,${COL[i%6]},#132238 170%)">${esc(n.split(' ').map(w=>w[0]).join('').slice(0,2))}</b>${esc(n)}</a>`).join('')}</div><input data-add="app" placeholder="Tambah pintasan: Nama https://alamat" aria-label="Tambah pintasan">`,[6,8])+P('Google Drive',`<ul>${[['Kelas OSN: rekaman dan materi','drive/folders/1FpDdOVopD1_GaEjaSVbMRhCTdyJRss8F'],['Kimia: konfigurasi elektron, ikatan','drive/folders/1X584mcNKJvq_9FNocSrPnQHElSumzObI'],['Road to OSN 2027','drive/folders/15LLZ_oWhmGIanE2QvksZhlBTS5NuBRVX'],['OSN Informatika','drive/folders/1qKDGVQUJyUA9Ry4NlICsJh30hIT301lA']].map(([n,u])=>`<li><a href="https://drive.google.com/${u}" target="_blank" rel="noreferrer">${n}</a></li>`).join('')}<li><a href="https://docs.google.com/document/d/1tAekMWHXoYO4kQcV3k9w7gMVNmFyLw4S3tUlAdQOIPk/edit" target="_blank" rel="noreferrer">Materi 23 Desember 2026</a></li></ul>`,[6,4]),
+ai:()=>P(t('chat'),`<div style="flex:1;overflow:auto">${S.chat.map(m=>`<p dir="auto" style="white-space:pre-wrap;padding:.45rem .7rem;border-radius:14px;${m.r=='u'?'background:var(--line)':''}"><b>${m.r=='u'?esc(S.p.name):'Asisten'}:</b> ${esc(m.t)}</p>`).join('')}</div><input id="ask" placeholder="Contoh: buat latihan graf besok dengan 3 subtugas" aria-label="Pesan">`,[6,8])+P(t('keys'),`<label>Gemini<input type="password" data-b="keys.g" value="${esc(S.keys.g)}"></label><label>Claude<input type="password" data-b="keys.c" value="${esc(S.keys.c)}"></label><p class="sub">Asisten bisa menambah tugas, acara, dan catatan uang. Key disimpan di PC ini. Akun API umumnya untuk 18+, jadi minta orang tua atau wali membuatkannya.</p>`,[6,4]),
+set:()=>{const u=S.ui,sl=(k,l,a,b)=>`<label>${l}<input type="range" min="${a}" max="${b}" data-b="ui.${k}" value="${u[k]}"></label>`;return P('Tema',`<div class="r">${Object.entries(THEMES).map(([k,v])=>`<button class="b ${u.theme==k?'':'o'}" data-a="theme:${k}">${v[0]}</button>`).join('')}</div><div class="r">Panel${[['auto','Otomatis'],['day','Terang'],['night','Gelap']].map(([k,l])=>`<button class="b ${u.mode==k?'':'o'}" data-a="mode:${k}">${l}</button>`).join('')}</div>${sl('op','Kepekatan panel',55,100)}${sl('r','Kelengkungan sudut',4,32)}${sl('fs','Ukuran huruf',80,130)}<label>Warna aksen<input type="color" data-b="ui.acc" value="${u.acc||'#c2410c'}"></label>`,[4,4])+P('Widget beranda',`<p class="sub">Geser judul kartu di beranda untuk menukar posisi.</p><ul>${Object.keys(W).map(k=>`<li><label><input type="checkbox" data-show="${k}" ${u.hide[k]?'':'checked'}>${WN[k]}</label></li>`).join('')}</ul>`,[4,4])+P(t('prof'),[['name','Nama'],['motto','Motto'],['city','Kota'],['target','Tanggal target OSN']].map(([k,l])=>`<label>${l}<input type="${k=='target'?'date':'text'}" data-b="p.${k}" value="${esc(S.p[k])}"></label>`).join('')+`<div class="r"><button class="b" data-a="geo">Perbarui cuaca dan sholat</button></div><div class="r">${[['id','Indonesia'],['en','English'],['ar','العربية']].map(([k,l])=>`<button class="b o" data-a="ui:${k}">${l}</button>`).join('')}</div>`,[4,4])+P('Foto dan wallpaper',`<label>Foto beranda<input id="photo" type="file" accept="image/*" multiple></label><label>Wallpaper foto atau video<input id="wall" type="file" accept="image/*,video/*"></label><div class="r"><button class="b o" data-a="nophoto">Hapus foto</button><button class="b o" data-a="nobg">Hapus wallpaper</button></div>`,[2,4])+P(t('routine'),`<div class="r">${[['rumah','Rumah'],['asrama','Asrama']].map(([k,l])=>`<button class="b ${S.p.mode==k?'':'o'}" data-a="sch:${k}">${l}</button>`).join('')}</div><textarea data-b="sch.${S.p.mode}" aria-label="Rutinitas">${esc(S.sch[S.p.mode])}</textarea>`,[2,4])+P(t('data'),`<textarea id="bk" aria-label="Backup" placeholder="Tempel backup di sini, lalu Pulihkan"></textarea><div class="r"><button class="b" data-a="exp">Backup</button><button class="b o" data-a="imp">Pulihkan</button></div>`,[2,4])}};
+const IC={home:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',board:'M4 4h5v16H4zM10 4h5v11h-5zM16 4h4v13h-4z',cal:'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',study:'M12 5a8 8 0 100 16 8 8 0 000-16zM12 9v4l3 2M9 2h6',osn:'M8 4h8v5a4 4 0 01-8 0zM8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4M12 13v4M8 20h8',deen:'M5 20v-7c0-4 4-5 7-9 3 4 7 5 7 9v7zM10 20v-4a2 2 0 014 0v4',lang:'M4 5h9M8 3v2c0 5-2 8-5 10M6 9c1 3 4 5 6 6M12 21l4.5-10L21 21M14 18h5',stats:'M4 4v16h16M7 15l4-5 3 3 5-7',money:'M3 7h18v12H3zM3 7l13-3v3M15 13h3',brain:'M12 5v14M12 5C9 2 4 5 6 9c-3 1-3 6 0 7 0 4 4 5 6 3M12 5c3-3 8 0 6 4 3 1 3 6 0 7 0 4-4 5-6 3',lab:'M9 3h6M10 3v6L5 19a1.5 1.5 0 001.4 2h11.2a1.5 1.5 0 001.4-2L14 9V3M7.5 15h9',apps:'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',ai:'M4 5h16v11H9l-5 4zM8 9h8M8 12h5',set:'M4 7h10M18 7h2M4 17h4M12 17h8M14 5v4M8 15v4'};
+function zen(){const z=$('#zen');z.hidden=!S.ui.zen;document.body.classList.toggle('zen',!!S.ui.zen);if(!S.ui.zen)return;const[n,x,i]=nextPr(),a=S.todo.find(y=>y.d==today()&&!y.x),o=Q[new Date().getDate()%Q.length];z.innerHTML=`<div class="num">${hm()}</div><p>${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})}, ${hijri()}</p><p><b>${n} ${x}</b>, ${i}</p>${a?`<p>Berikutnya: ${esc(a.t)}</p>`:''}<p style="max-width:36rem">${esc(o[0])} (${esc(o[1])})</p>`}
+function draw(){vars();sky();const d=document.documentElement,pg=VIEW[S.p.page]?S.p.page:'home';d.dir=S.p.lang=='ar'?'rtl':'ltr';d.lang=S.p.lang;const btn=(a,path,label,on)=>`<button data-a="${a}" ${on?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${label}</button>`;$('#nav').innerHTML=Object.keys(IC).map(k=>btn('go:'+k,IC[k],t(k),k==pg)).join('')+btn('zen','M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6','Wallpaper');const m=$('#main'),y=m.scrollTop;m.innerHTML=VIEW[pg]();m.scrollTop=y;brain();dock();zen()}
+async function net(){const p=S.p;try{S.wx=await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,relative_humidity_2m&daily=temperature_2m_max,precipitation_probability_max&timezone=auto&forecast_days=6`)).json()}catch{}try{S.pt=(await(await fetch(`https://api.aladhan.com/v1/timings/${today().split('-').reverse().join('-')}?latitude=${p.lat}&longitude=${p.lon}&method=20`)).json()).data.timings}catch{}if(!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))draw()}
+async function geo(){try{const r=(await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(S.p.city))).json()).results?.[0];if(r){S.p.lat=r.latitude;S.p.lon=r.longitude}}catch{}await net();save();draw()}
+async function ask(text){S.chat=[...S.chat,{r:'u',t:text}].slice(-20);save();draw();const sys=`Kamu asisten belajar di planner seorang pelajar Muslim Indonesia. Hari ini ${today()}. Balas HANYA JSON {"reply":"...","actions":[]}. Aksi: {"type":"task","date":"YYYY-MM-DD","title":"","subtasks":[""]}, {"type":"event","date":"YYYY-MM-DD","title":""}, {"type":"money","amount":-15000,"category":""}. Tanpa emoji.`,hist=S.chat.map(m=>(m.r=='u'?'Pengguna: ':'Asisten: ')+m.t).join('\n'),J={'content-type':'application/json'};try{let out='{"reply":"Isi API key dulu di panel samping."}';if(S.keys.g){const j=await(await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent',{method:'POST',headers:{...J,'x-goog-api-key':S.keys.g},body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:[{parts:[{text:hist}]}],generationConfig:{responseMimeType:'application/json'}})})).json();out=j.candidates?.[0]?.content?.parts?.map(x=>x.text).join('')||JSON.stringify({reply:j.error?.message})}else if(S.keys.c){const j=await(await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{...J,'x-api-key':S.keys.c,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:1000,system:sys,messages:[{role:'user',content:hist}]})})).json();out=j.content?.map(x=>x.text||'').join('')||JSON.stringify({reply:j.error?.message})}const o=JSON.parse(out.slice(out.indexOf('{'),out.lastIndexOf('}')+1));let n=0;(o.actions||[]).forEach(a=>{if(a.type=='task')S.todo.push({i:uid(),d:a.date||today(),t:String(a.title),x:0,s:(a.subtasks||[]).map(s=>({t:String(s),x:0}))});else if(a.type=='event')S.ev[a.date||today()]=String(a.title);else if(a.type=='money')S.money.push({d:today(),a:+a.amount||0,c:String(a.category||'Lainnya')});else return;n++});S.chat.push({r:'a',t:(o.reply||'')+(n?` (${n} aksi dijalankan)`:'')})}catch(e){S.chat.push({r:'a',t:'Gagal: '+e.message})}save();draw()}
+const shrink=f=>new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,1280/i.width),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.82))};i.src=URL.createObjectURL(f)});
+const bg=(src,vid)=>{const b=$('#bg');b.className=src?'on':'';b.innerHTML=src?(vid?`<video src="${src}" autoplay muted loop playsinline></video>`:`<img src="${src}" alt="">`):''};
+async function setWall(f){const vid=f.type.startsWith('video');if(WEB){const n='media/wall.'+f.name.split('.').pop().toLowerCase();await fetch(n,{method:'POST',body:f});S.wall=n+'?'+Date.now();S.wallV=vid}else{S.wall='';await put('bg',f)}bg(URL.createObjectURL(f),vid)}
+const migrate=()=>{if(S.mig)return;S.todo.push(...(S.tasks||[]).map(x=>({i:uid(),d:today(),t:x.t,x:x.d?1:0,s:[]})));S.chat=[];S.mig=1};
+const A={seed:()=>{S.ideas.unshift({t:SEEDS[Math.random()*SEEDS.length|0],q:'',h:'',st:0})},idel:i=>{S.ideas.splice(+i,1)},go:v=>{S.p.page=v},zen:()=>{S.ui.zen=1},del:i=>{S.todo=S.todo.filter(x=>x.i!=i)},sel:d=>{S.ui.sel=d},month:n=>{const d=new Date((S.ui.sel||today())+'T12:00');d.setMonth(d.getMonth()+ +n,1);S.ui.sel=ymd(d)},
+tm:m=>{S.tm=+m?{end:Date.now()+m*6e4,len:+m,sub:$('#sub').value}:null},noise:()=>{noise();return 1},page:v=>{const x=L();x.pages=Math.max(0,x.pages+ +v)},water:v=>{const x=L();x.water=Math.max(0,x.water+ +v)},mood:v=>{L().mood=+v},
+lg:v=>{S.ui.lg=+v;card=-1;flip=0},flip:()=>{flip=1},next:v=>{if(+v)S.known[S.ui.lg+':'+card]=1;card=-1;flip=0},say:v=>{const u=new SpeechSynthesisUtterance(v);u.lang=LG[S.ui.lg][1];speechSynthesis.speak(u);return 1},
+mn:s=>{const v=+$('#amt').value;if(v>0)S.money.push({d:today(),a:v*s,c:$('#cat').value})},mdel:i=>{S.money.splice(+i,1)},read:i=>{const b=S.books[i];b.p=Math.min(b.n,b.p+10)},
+theme:v=>{S.ui.theme=v},mode:v=>{S.ui.mode=v},ui:v=>{S.p.lang=v},sch:v=>{S.p.mode=v},nophoto:()=>{S.photos=[]},nobg:()=>{S.wall='';put('bg',null);bg()},geo:()=>{geo();return 1},
+exp:()=>{const v=JSON.stringify({...S,keys:undefined}),e=$('#bk'),a=document.createElement('a');e.value=v;e.select();document.execCommand('copy');a.href=URL.createObjectURL(new Blob([v]));a.download='rihlah-backup.json';a.click();return 1},
+imp:()=>{try{const o=JSON.parse($('#bk').value);if(!o.p)throw 0;S=merge({...o,keys:S.keys});migrate()}catch{$('#bk').value='Backup tidak valid.';return 1}}};
+addEventListener('click',e=>{if(e.target.closest('#zen')){S.ui.zen=0;save();zen();return}if(e.target.tagName=='CANVAS'){const h=hit.find(h=>Math.hypot(h[0]-e.offsetX,h[1]-e.offsetY)<22);S.p.page=h?h[2]:'brain';save();draw();return}const el=e.target.closest('[data-a]');if(!el)return;const s=el.dataset.a,i=s.indexOf(':');if(!A[i<0?s:s.slice(0,i)](i<0?'':s.slice(i+1))){save();draw()}});
+addEventListener('change',async e=>{const el=e.target,d=el.dataset;if(d.tk){const x=S.todo.find(x=>x.i==d.tk);x.x=el.checked?1:0;if(x.d==today())L().done=Math.max(0,R().done+(el.checked?1:-1))}else if(d.sub){const[i,j]=d.sub.split(':');S.todo.find(x=>x.i==i).s[j].x=el.checked?1:0}else if(d.pr)L().pr[d.pr]=el.checked?1:0;else if(d.hab)L().h[S.habits[d.hab]]=el.checked;else if(d.hf)S.hafal[d.hf].d=el.checked?1:0;else if(d.rs)S.reset[d.rs].d=el.checked?1:0;else if(d.show)S.ui.hide[d.show]=el.checked?0:1;else if(el.id=='photo'){for(const f of el.files)S.photos.push(await shrink(f))}else if(el.id=='wall'){if(el.files[0])await setWall(el.files[0])}else if(!d.b||el.type=='text'||el.type=='textarea'||el.type=='password')return;save();draw()});
+addEventListener('input',e=>{const el=e.target,p=el.dataset.b;if(el.id=='q'){q=el.value;$('#vt').innerHTML=vtable();return}if(el.id=='url'){S.player=el.value;save();dock();return}if(el.id=='num'){const n=parseInt(el.value)||0;$('#conv').textContent=`BIN ${n.toString(2)}, OKT ${n.toString(8)}, HEX ${n.toString(16).toUpperCase()}`;return}if(!p)return;const k=p.split('.'),z=k.pop(),o=k[0]=='day'?L():k.reduce((o,x)=>o[x],S);o[z]=el.type=='range'||el.type=='number'?+el.value:el.value;save();if(k[0]=='ui'){vars();sky()}});
+addEventListener('keydown',e=>{if(e.ctrlKey&&e.key=='k'){e.preventDefault();S.p.page='home';draw();$('#quick')?.focus();return}if(e.key=='Escape'&&S.ui.zen){S.ui.zen=0;save();zen()}if(e.key!='Enter')return;const el=e.target,d=el.dataset,v=el.value?.trim();if(!v||el.tagName!='INPUT')return;let f;
+if(d.addtask){S.todo.push({i:uid(),d:d.addtask,t:v,x:0,s:[]});f=`[data-addtask="${d.addtask}"]`}else if(d.addsub){S.todo.find(x=>x.i==d.addsub).s.push({t:v,x:0});f=`[data-addsub="${d.addsub}"]`}else if(d.add=='idea')S.ideas.unshift({t:v,q:'',h:'',st:0});else if(d.add=='hafal')S.hafal.push({t:v,d:0});else if(d.add=='habit')S.habits.push(v);else if(d.add=='ev')S.ev[S.ui.sel||today()]=v;else if(d.add=='book'){const m=v.match(/^(.*?)(?:\s+(\d+))?$/);S.books.push({t:m[1],p:0,n:+m[2]||200})}else if(d.add=='app'){const m=v.match(/^(.*\S)\s+(https?:\/\/\S+)$/);if(!m)return;S.ui.shortcuts.push([m[1],m[2]])}else if(el.id=='quick'){const m=v.match(/^(masuk|keluar)\s+(\d+)\s*(.*)/i);if(m)S.money.push({d:today(),a:(/masuk/i.test(m[1])?1:-1)*m[2],c:m[3]||'Lainnya'});else S.todo.push({i:uid(),d:today(),t:v,x:0,s:[]});f='#quick'}else if(el.id=='ask'){ask(v);return}else return;save();draw();if(f)$(f)?.focus()});
+let drag;addEventListener('pointerdown',e=>{const s=e.target.closest('[data-w]');if(s)s.draggable=!!e.target.closest('h2')});
+addEventListener('dragstart',e=>{drag=e.target.dataset?.w});addEventListener('dragover',e=>{if(drag&&e.target.closest?.('[data-w]'))e.preventDefault()});
+addEventListener('drop',e=>{const to=e.target.closest?.('[data-w]')?.dataset.w,o=S.ui.order;if(drag&&to&&drag!=to){e.preventDefault();const i=o.indexOf(drag),j=o.indexOf(to);[o[i],o[j]]=[o[j],o[i]];save();draw()}drag=0});
+addEventListener('pointermove',e=>{if(e.buttons&&e.target.tagName=='CANVAS')rot+=e.movementX*.01});
+addEventListener('resize',()=>{dock();brain()});
+let lively=0,day=today();window.livelyPropertyListener=(n,v)=>{if(n=='bg'&&v){lively=1;const p=String(v).replace(/\\/g,'/');bg(p,/\.(mp4|webm)$/i.test(p))}if(n=='dim')document.documentElement.style.setProperty('--dim',v/100)};
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+setInterval(()=>{if(!document.hidden){if(!still)rot+=.005;brain()}},50);
+setInterval(()=>{sky();zen();const c=$('#clk');if(c)c.textContent=hm();if(day!=today()){day=today();net();draw()}if(S.tm){if(Date.now()>=S.tm.end){const m=S.tm.len;L().focus+=m;S.study.push({d:today(),s:S.tm.sub,m});S.tm=null;save();draw()}else{const r=$('#ring');if(r)r.innerHTML=ring()}}},1000);
+setInterval(net,18e5);
+if(WEB)setInterval(async()=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;try{const o=await(await fetch('data',{cache:'no-store'})).json();if(o.ts>S.ts){const{wx,pt}=S;S=merge(o);S.wx=wx;S.pt=pt;draw()}}catch{}},15000);
+(async()=>{navigator.storage?.persist?.();const l=await get('state');if(l&&l.ts>(S.ts||0))S=merge(l);if(WEB)try{const r=await fetch('data',{cache:'no-store'});if(r.ok){const o=await r.json();if(o.ts>=(S.ts||0))S=merge(o)}}catch{}if(!S.mig){migrate();save()}draw();if(S.wall)bg(S.wall,S.wallV);else{const f=await get('bg');if(f&&!lively)bg(URL.createObjectURL(f),f.type.startsWith('video'))}net()})();
+</script></body></html>
