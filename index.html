@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="terracotta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fdfaf6">
+<meta name="description" content="gradualist — a quiet local habit tracker, calendar, and daily organizer">
+<title>gradualist</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #fdfaf6;
+    --surface: #ffffff;
+    --surface-2: #f5f0e8;
+    --surface-3: #ece4d8;
+    --border: #e6dccd;
+    --border-strong: #d7cab7;
+    --ink: #2c2620;
+    --ink-soft: #736a5f;
+    --ink-faint: #988e82;
+    --terra: #a85f3c;
+    --sage: #4f7566;
+    --mauve: #7b5f84;
+    --amber: #9c6b2f;
+    --success: #4f7566;
+    --success-soft: #e4eeea;
+    --danger: #a34e4e;
+    --danger-soft: #f7e6e6;
+    --accent-ink: #ffffff;
+    --radius: 14px;
+    --shadow: 0 8px 26px -14px rgba(44, 38, 32, 0.14);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #191614;
+    --surface: #231f1c;
+    --surface-2: #2c2723;
+    --surface-3: #352f2a;
+    --border: #3c342e;
+    --border-strong: #4e443c;
+    --ink: #ede8e1;
+    --ink-soft: #aaa197;
+    --ink-faint: #857c73;
+    --terra: #d99a76;
+    --sage: #8fb8a4;
+    --mauve: #c3a6cc;
+    --amber: #d9a46c;
+    --success: #8fb8a4;
+    --success-soft: #26342e;
+    --danger: #dc9696;
+    --danger-soft: #3b2525;
+    --accent-ink: #1b1714;
+    --shadow: 0 10px 30px -14px rgba(0, 0, 0, 0.55);
+  }
+
+  html[data-accent="terracotta"] { --accent: var(--terra); }
+  html[data-accent="sage"]       { --accent: var(--sage); }
+  html[data-accent="mauve"]      { --accent: var(--mauve); }
+  html[data-accent="amber"]      { --accent: var(--amber); }
+
+  :root {
+    --accent-soft: color-mix(in srgb, var(--accent) 14%, var(--surface));
+    --accent-border: color-mix(in srgb, var(--accent) 34%, var(--surface));
+    --sage-soft: color-mix(in srgb, var(--sage) 14%, var(--surface));
+    --mauve-soft: color-mix(in srgb, var(--mauve) 14%, var(--surface));
+    --amber-soft: color-mix(in srgb, var(--amber) 14%, var(--surface));
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--font); font-size: 13px; line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-x: none;
+  }
+  [hidden] { display: none !important; }
+
+  a { color: inherit; text-decoration: none; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button, a, input, select, textarea { touch-action: manipulation; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  input, select, textarea {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 10px; width: 100%; min-width: 0;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+  }
+  input:hover, select:hover, textarea:hover { border-color: var(--border-strong); }
+  input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 0; border-color: var(--accent);
+  }
+  select { background-color: var(--surface); color: var(--ink); }
+  textarea { resize: vertical; }
+  ::placeholder { color: var(--ink-faint); }
+
+  .skip-link {
+    position: absolute; left: 12px; top: -48px; z-index: 200;
+    background: var(--accent); color: var(--accent-ink); padding: 8px 14px;
+    border-radius: 8px; font-weight: 600;
+    transition: top 0.16s ease;
+  }
+  .skip-link:focus { top: 10px; }
+
+  /* Top bar */
+  .bar {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .bar-inner {
+    height: 60px; max-width: 1320px; margin: 0 auto; padding: 0 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  }
+  .brand { font-size: 17px; font-weight: 700; letter-spacing: -0.4px; white-space: nowrap; }
+  .menu { display: flex; gap: 4px; align-items: center; overflow-x: auto; scrollbar-width: none; }
+  .menu::-webkit-scrollbar { display: none; }
+  .menu a {
+    font-size: 11px; font-weight: 600; color: var(--ink-soft);
+    padding: 8px 12px; border-radius: 8px; white-space: nowrap;
+    text-transform: uppercase; letter-spacing: 0.06em;
+    transition: background-color 0.16s ease, color 0.16s ease;
+  }
+  .menu a:hover { background: var(--surface-2); color: var(--ink); }
+  .menu a.active { color: var(--accent); background: var(--accent-soft); }
+  .bar-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: 9px; font-size: 12px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, opacity 0.16s ease;
+  }
+  .btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
+  .btn:active { transform: translateY(0.5px); }
+  .btn.primary {
+    background: var(--accent); color: var(--accent-ink);
+    border-color: var(--accent);
+  }
+  .btn.primary:hover { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); border-color: transparent; }
+  .btn.subtle { background: var(--surface-2); border-color: transparent; }
+  .btn.subtle:hover { background: var(--surface-3); }
+  .btn.sm { padding: 5px 10px; font-size: 11px; border-radius: 7px; }
+  .btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, var(--border)); }
+  .btn.danger:hover { background: var(--danger-soft); }
+  .btn.icon { width: 36px; height: 36px; padding: 0; font-size: 15px; }
+
+  /* Layout */
+  .wrap { padding: 28px 24px 80px; max-width: 1320px; margin: 0 auto; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
+  .eyebrow { margin: 0 0 4px; font-size: 11px; font-weight: 600; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.08em; }
+  h1, h2, h3 { text-wrap: balance; }
+  h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.6px; line-height: 1.2; }
+  h2 { margin: 0 0 14px; font-size: 11px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.08em; }
+  h3 { margin: 0; font-size: 11px; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.06em; }
+  .page-lead { margin: 0; font-size: 12px; color: var(--ink-soft); }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px; box-shadow: var(--shadow); min-width: 0;
+  }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .card-head h2, .card-head h3 { margin: 0; }
+  .card-hint { font-size: 11px; color: var(--ink-faint); }
+
+  /* Stats */
+  .stat-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .stat {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 18px; position: relative; overflow: hidden;
+  }
+  .stat::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--stat-color, var(--accent)); }
+  .stat .v { font-size: 26px; font-weight: 700; letter-spacing: -0.8px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .stat .l { font-size: 10.5px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.07em; margin-top: 4px; }
+
+  /* Dashboard grid */
+  .dash-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+  .dash-main, .dash-aside { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .charts-wrap { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 14px; }
+  .chart-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; box-shadow: var(--shadow);
+  }
+  svg.chart { width: 100%; height: auto; display: block; overflow: visible; font: 10px var(--font); }
+  svg.donut { width: 132px; height: 132px; margin: 2px auto 0; display: block; }
+  .chart-foot { font-size: 11px; color: var(--ink-soft); text-align: center; }
+  .chart-foot strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  /* Time blocks */
+  .block-list { display: flex; flex-direction: column; gap: 8px; }
+  .block-row {
+    width: 100%; display: flex; align-items: center; gap: 14px; text-align: left;
+    padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--surface-2);
+    transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+  }
+  .block-row:hover { border-color: var(--border-strong); transform: translateX(2px); }
+  .block-time { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink-soft); white-space: nowrap; min-width: 92px; }
+  .block-title { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+  .block-note { font-size: 11px; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+  .pill {
+    font-size: 10px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    text-transform: capitalize; white-space: nowrap; flex-shrink: 0;
+  }
+  .pill.focus { background: var(--accent-soft); color: var(--accent); }
+  .pill.task { background: var(--sage-soft); color: var(--sage); }
+  .pill.habit { background: var(--mauve-soft); color: var(--mauve); }
+  .pill.high { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); color: var(--danger); }
+  .pill.medium { background: var(--amber-soft); color: var(--amber); }
+  .pill.low { background: var(--surface-3); color: var(--ink-soft); }
+
+  /* Timer */
+  .timer-wrap { position: relative; width: 168px; height: 168px; margin: 4px auto 14px; }
+  .timer-ring { width: 168px; height: 168px; display: block; }
+  .timer-ring .track { stroke: var(--surface-3); }
+  .timer-ring .progress { stroke: var(--accent); transition: stroke-dashoffset 0.35s linear; }
+  .timer-center {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; pointer-events: none;
+  }
+  .timer-time { font-size: 32px; font-weight: 700; letter-spacing: -1px; font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .timer-sub { font-size: 10px; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 3px; }
+  .timer-modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+  .timer-modes .btn { padding: 7px 4px; font-size: 11px; }
+  .timer-modes .btn.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+  .timer-controls { display: flex; gap: 8px; }
+  .timer-controls .btn { flex: 1; }
+
+  /* Calendar */
+  .section-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .section-bar .group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .week-title { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; padding: 0 4px; }
+  .cal-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+  .week-grid { display: grid; grid-template-columns: 56px repeat(7, minmax(112px, 1fr)); min-width: 840px; }
+  .week-head {
+    padding: 10px 6px; text-align: center; font-size: 10.5px; font-weight: 700;
+    color: var(--ink-soft); border-bottom: 1px solid var(--border);
+    background: var(--surface-2); text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .week-head .dnum { display: block; font-size: 15px; font-weight: 700; color: var(--ink); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .week-head.today { background: var(--accent-soft); color: var(--accent); }
+  .week-head.today .dnum { color: var(--accent); }
+  .week-gutter { border-right: 1px solid var(--border); background: var(--surface-2); }
+  .day-col {
+    border-right: 1px solid var(--border); min-width: 0; padding: 12px 8px;
+    display: flex; flex-direction: column; gap: 7px; min-height: 340px; background: var(--surface);
+  }
+  .day-col:last-child { border-right: none; }
+  .day-col.today { background: color-mix(in srgb, var(--accent) 4%, var(--surface)); }
+  .day-block {
+    width: 100%; text-align: left; border: none; border-left: 3px solid var(--sage);
+    border-radius: 7px; padding: 7px 9px; background: var(--sage-soft);
+    transition: filter 0.16s ease, transform 0.16s ease;
+  }
+  .day-block.focus { border-left-color: var(--accent); background: var(--accent-soft); }
+  .day-block.habit { border-left-color: var(--mauve); background: var(--mauve-soft); }
+  .day-block:hover { filter: brightness(0.97); transform: translateY(-1px); }
+  .day-block .t { display: block; font-size: 11.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .day-block .d { display: block; font-size: 10px; color: var(--ink-soft); font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .day-add { margin-top: auto; }
+
+  /* Habits */
+  .habit-list, .task-list { display: flex; flex-direction: column; gap: 8px; }
+  .habit-row, .task-row {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    border: 1px solid var(--border); border-radius: 11px; background: var(--surface);
+    min-width: 0;
+  }
+  .habit-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .habit-info, .task-main { flex: 1; min-width: 0; }
+  .habit-name, .task-title { font-weight: 600; font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .habit-sched, .task-meta { font-size: 11px; color: var(--ink-soft); margin-top: 3px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .habit-checks { display: flex; gap: 5px; align-items: center; flex-shrink: 0; }
+  .check-btn {
+    width: 26px; height: 26px; border-radius: 7px; border: 1.5px solid var(--border);
+    background: var(--surface); display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: var(--ink-faint); flex-shrink: 0;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+  .check-btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
+  .check-btn.done { background: var(--habit-color, var(--success)); border-color: var(--habit-color, var(--success)); color: #fff; }
+  .check-btn.done.light-check { color: #241d17; }
+  .day-letters { display: flex; gap: 5px; margin-bottom: 6px; font-size: 9.5px; font-weight: 700; color: var(--ink-faint); text-transform: uppercase; }
+  .day-letters span { width: 26px; text-align: center; }
+
+  /* Tasks */
+  .task-row.done .task-title { text-decoration: line-through; color: var(--ink-faint); }
+  .task-check { width: 22px; height: 22px; border-radius: 7px; }
+  .task-check.done { background: var(--success); border-color: var(--success); color: #fff; }
+  .task-note { font-size: 11px; color: var(--ink-soft); margin-top: 6px; overflow-wrap: anywhere; }
+  .task-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filters .btn.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+
+  /* Journal */
+  textarea.journal { min-height: 190px; line-height: 1.7; }
+  .journal-entry { padding: 14px 16px; border-radius: 11px; border: 1px solid var(--border); background: var(--surface); margin-bottom: 10px; }
+  .journal-entry .d { font-size: 11px; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; display: block; }
+  .journal-entry p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; }
+
+  /* Settings */
+  .setting { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 15px 0; border-bottom: 1px solid var(--border); }
+  .setting:last-child { border-bottom: none; }
+  .setting .l { font-size: 13px; font-weight: 600; }
+  .setting .v { font-size: 11.5px; color: var(--ink-soft); }
+  .swatches { display: flex; gap: 8px; }
+  .swatch {
+    width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent;
+    padding: 0; transition: transform 0.16s ease, border-color 0.16s ease;
+  }
+  .swatch:hover { transform: scale(1.1); }
+  .swatch.active { border-color: var(--ink); box-shadow: inset 0 0 0 3px var(--surface); }
+
+  /* Empty state & feedback */
+  .empty-state { padding: 28px 16px; text-align: center; color: var(--ink-soft); font-size: 12px; }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(8px);
+    background: var(--ink); color: var(--bg); padding: 10px 14px 10px 16px; border-radius: 10px;
+    font-size: 12px; font-weight: 500; display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 12px 30px -8px rgba(0,0,0,0.28);
+    opacity: 0; pointer-events: none; z-index: 150;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+  .toast-action { background: none; border: none; color: var(--accent); font-weight: 700; font-size: 12px; padding: 2px 4px; text-decoration: underline; }
+
+  .modal {
+    display: none; position: fixed; inset: 0; z-index: 100;
+    background: rgba(24, 20, 16, 0.32); backdrop-filter: blur(4px);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal.open { display: flex; }
+  .modal-panel {
+    position: relative; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); width: min(500px, 94vw); max-height: 88vh;
+    overflow-y: auto; overscroll-behavior: contain; padding: 24px;
+    box-shadow: 0 24px 60px -14px rgba(0, 0, 0, 0.32);
+  }
+  .modal-panel h3 { font-size: 17px; font-weight: 700; color: var(--ink); text-transform: none; letter-spacing: -0.3px; margin: 0 36px 18px 0; }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+  .close-btn { position: absolute; top: 14px; right: 16px; width: 32px; height: 32px; border-radius: 8px; color: var(--ink-soft); font-size: 20px; line-height: 1; }
+  .close-btn:hover { background: var(--surface-2); }
+
+  .form-card { margin-bottom: 12px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr 120px; gap: 10px; align-items: start; margin-bottom: 10px; }
+  label { display: block; font-size: 10.5px; font-weight: 700; color: var(--ink-soft); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .field-error { margin: 5px 0 0; font-size: 11px; color: var(--danger); min-height: 0; }
+  .field-error:empty { display: none; }
+
+  @media (max-width: 980px) {
+    .dash-grid { grid-template-columns: 1fr; }
+    .dash-aside { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+    .stat-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .charts-wrap { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 700px) {
+    .bar-inner { height: auto; padding: 10px 14px; flex-wrap: wrap; }
+    .menu { order: 3; width: 100%; padding-top: 4px; }
+    .wrap { padding: 20px 14px 70px; }
+    .dash-aside, .charts-wrap { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr 1fr; }
+    .form-row .form-card:first-child { grid-column: 1 / -1; }
+    .habit-row, .task-row { flex-wrap: wrap; }
+    .habit-checks { width: 100%; justify-content: space-between; }
+    .day-letters { width: 100%; }
+    .day-letters span { width: auto; flex: 1; }
+    .block-note { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="bar">
+  <div class="bar-inner">
+    <a class="brand" href="#dashboard" translate="no">gradualist</a>
+    <nav class="menu" aria-label="Main navigation">
+      <a class="nav-link active" href="#dashboard" data-view="dashboard">Dashboard</a>
+      <a class="nav-link" href="#calendar" data-view="calendar">Calendar</a>
+      <a class="nav-link" href="#habits" data-view="habits">Habits</a>
+      <a class="nav-link" href="#tasks" data-view="tasks">Tasks</a>
+      <a class="nav-link" href="#journal" data-view="journal">Journal</a>
+      <a class="nav-link" href="#settings" data-view="settings">Settings</a>
+    </nav>
+    <div class="bar-actions">
+      <button class="btn primary" id="openAdd" type="button">New task</button>
+      <button class="btn icon" id="themeBtn" type="button" aria-label="Toggle theme" title="Toggle theme">◐</button>
+    </div>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <!-- Dashboard -->
+  <section id="view-dashboard" class="view active" aria-labelledby="dashTitle">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow" id="todayDate"></p>
+        <h1 id="dashTitle">Good morning</h1>
+      </div>
+      <p class="page-lead">Your day, in one quiet place.</p>
+    </div>
+
+    <div class="stat-row" aria-label="Today at a glance">
+      <div class="stat" style="--stat-color: var(--terra)"><div class="v" id="statTasks">0</div><div class="l">Tasks today</div></div>
+      <div class="stat" style="--stat-color: var(--sage)"><div class="v" id="statDone">0</div><div class="l">Completed</div></div>
+      <div class="stat" style="--stat-color: var(--mauve)"><div class="v" id="statHabits">0</div><div class="l">Habits done</div></div>
+      <div class="stat" style="--stat-color: var(--amber)"><div class="v" id="statFocus">0 min</div><div class="l">Focus time</div></div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="dash-main">
+        <section class="card" aria-labelledby="todayHeading">
+          <div class="card-head">
+            <h2 id="todayHeading">Today's time blocks</h2>
+            <button class="btn sm" type="button" onclick="app.openAddBlock()">+ Add block</button>
+          </div>
+          <div class="block-list" id="todayBlocks"></div>
+        </section>
+
+        <div class="charts-wrap">
+          <section class="chart-card" aria-labelledby="donutHeading">
+            <h3 id="donutHeading">Task completion</h3>
+            <svg class="donut" id="chartDonut" role="img" aria-label="Task completion"></svg>
+            <div class="chart-foot"><strong id="donutDetail">0 of 0</strong> tasks done</div>
+          </section>
+          <section class="chart-card" aria-labelledby="lineHeading">
+            <h3 id="lineHeading">Focus time · 7 days</h3>
+            <svg class="chart" id="chartLine" role="img" aria-label="Focus minutes over the last seven days"></svg>
+            <div class="chart-foot"><strong id="lineTotal">0 min</strong> this week</div>
+          </section>
+        </div>
+
+        <section class="card" aria-labelledby="dashHabitsHeading">
+          <div class="card-head">
+            <h2 id="dashHabitsHeading">Habits this week</h2>
+            <a class="card-hint" href="#habits">View all</a>
+          </div>
+          <div style="display:flex;justify-content:flex-end;padding-right:14px;margin-bottom:6px"><div class="day-letters" id="dashDayLetters" style="width:212px" aria-hidden="true"></div></div>
+          <div class="habit-list" id="dashHabits"></div>
+        </section>
+      </div>
+
+      <aside class="dash-aside" aria-label="Timer and quick journal">
+        <section class="card timer-card" aria-labelledby="timerHeading">
+          <div class="card-head"><h2 id="timerHeading">Focus timer</h2><span class="card-hint" id="timerSessions">0 sessions</span></div>
+          <div class="timer-wrap">
+            <svg class="timer-ring" viewBox="0 0 168 168" aria-hidden="true">
+              <circle class="track" cx="84" cy="84" r="72" fill="none" stroke-width="10"/>
+              <circle class="progress" id="timerArc" cx="84" cy="84" r="72" fill="none" stroke-width="10" stroke-linecap="round" transform="rotate(-90 84 84)"/>
+            </svg>
+            <div class="timer-center">
+              <div class="timer-time" id="timerTime">25:00</div>
+              <div class="timer-sub" id="timerModeLabel">Focus</div>
+            </div>
+          </div>
+          <div class="timer-modes" role="group" aria-label="Timer duration">
+            <button class="btn active" type="button" data-mode="focus" onclick="app.timerSetMode('focus')">25 min</button>
+            <button class="btn" type="button" data-mode="short" onclick="app.timerSetMode('short')">5 min</button>
+            <button class="btn" type="button" data-mode="long" onclick="app.timerSetMode('long')">15 min</button>
+          </div>
+          <div class="timer-controls">
+            <button class="btn primary" type="button" id="timerToggleBtn" onclick="app.timerToggle()">Start</button>
+            <button class="btn" type="button" onclick="app.timerReset()">Reset</button>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="quickJournalHeading">
+          <div class="card-head"><h2 id="quickJournalHeading">Quick journal</h2><span class="card-hint" id="quickJournalDate"></span></div>
+          <div id="dashJournal" style="font-size:12.5px;color:var(--ink-soft);white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:12px;"></div>
+          <label for="dashJournalInput" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Today's note</label>
+          <textarea class="journal" id="dashJournalInput" style="min-height:110px" placeholder="A short note for today…" oninput="app.draftJournal(this.value)"></textarea>
+          <button class="btn sm" style="margin-top:10px" type="button" onclick="app.saveJournal()">Save note</button>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Calendar -->
+  <section id="view-calendar" class="view" aria-labelledby="calTitle">
+    <div class="page-head"><div><p class="eyebrow">Schedule</p><h1 id="calTitle">Calendar</h1></div></div>
+    <div class="section-bar">
+      <div class="group">
+        <button class="btn sm" type="button" onclick="app.shiftWeek(-1)" aria-label="Previous week">Prev</button>
+        <div class="week-title" id="weekRange"></div>
+        <button class="btn sm" type="button" onclick="app.shiftWeek(1)" aria-label="Next week">Next</button>
+        <button class="btn sm subtle" type="button" onclick="app.goToday()">Today</button>
+      </div>
+      <button class="btn primary" type="button" onclick="app.openAddBlock()">+ Time block</button>
+    </div>
+    <div class="cal-scroll">
+      <div class="week-grid" id="weekGrid"></div>
+    </div>
+  </section>
+
+  <!-- Habits -->
+  <section id="view-habits" class="view" aria-labelledby="habitsTitle">
+    <div class="page-head">
+      <div><p class="eyebrow">Consistency</p><h1 id="habitsTitle">Habits</h1></div>
+      <button class="btn primary" type="button" onclick="app.openAddHabit()">+ Habit</button>
+    </div>
+    <div class="card" style="padding:0 20px;">
+      <div class="day-letters" id="habitDayLetters" style="margin:18px 0 6px 36px;width:212px;" aria-hidden="true"></div>
+      <div id="habitList" class="habit-list" style="padding-bottom:18px"></div>
+    </div>
+    <div class="card" style="margin-top:20px" aria-labelledby="habitChartHeading">
+      <div class="card-head"><h3 id="habitChartHeading">Weekly consistency</h3><span class="card-hint" id="habitChartSummary"></span></div>
+      <svg class="chart" id="chartHabitBar" role="img" aria-label="Habit check-ins this week"></svg>
+    </div>
+  </section>
+
+  <!-- Tasks -->
+  <section id="view-tasks" class="view" aria-labelledby="tasksTitle">
+    <div class="page-head">
+      <div><p class="eyebrow">Organize</p><h1 id="tasksTitle">Tasks</h1></div>
+      <button class="btn primary" type="button" onclick="app.openAddTask()">+ Task</button>
+    </div>
+    <div class="filters" role="group" aria-label="Filter tasks" style="margin-bottom:14px">
+      <button class="btn sm active" type="button" data-filter="all" onclick="app.filterTasks('all')">All</button>
+      <button class="btn sm" type="button" data-filter="active" onclick="app.filterTasks('active')">Active</button>
+      <button class="btn sm" type="button" data-filter="done" onclick="app.filterTasks('done')">Done</button>
+    </div>
+    <div id="taskList" class="task-list"></div>
+  </section>
+
+  <!-- Journal -->
+  <section id="view-journal" class="view" aria-labelledby="journalTitle">
+    <div class="page-head"><div><p class="eyebrow">Daily notes</p><h1 id="journalTitle">Journal</h1></div></div>
+    <div class="card">
+      <div class="card-head"><h2 id="journalDate"></h2></div>
+      <label for="journalInput" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">Today's journal note</label>
+      <textarea class="journal" id="journalInput" placeholder="Write a short note for today…" oninput="app.draftJournal(this.value)"></textarea>
+      <button class="btn primary" style="margin-top:12px" type="button" onclick="app.saveJournal()">Save note</button>
+    </div>
+    <div class="card" style="margin-top:20px" aria-labelledby="recentHeading">
+      <div class="card-head"><h3 id="recentHeading">Recent entries</h3></div>
+      <div id="journalList"></div>
+    </div>
+  </section>
+
+  <!-- Settings -->
+  <section id="view-settings" class="view" aria-labelledby="settingsTitle">
+    <div class="page-head"><div><p class="eyebrow">Preferences</p><h1 id="settingsTitle">Settings</h1></div></div>
+    <div class="card">
+      <div class="setting">
+        <div><div class="l">Theme</div><div class="v" id="themeLabel">Cozy light</div></div>
+        <button class="btn" type="button" id="themeToggleBtn" onclick="app.toggleTheme()">Switch to dark</button>
+      </div>
+      <div class="setting">
+        <div><div class="l">Accent color</div><div class="v">Warm tones that stay quiet</div></div>
+        <div class="swatches" role="group" aria-label="Accent color">
+          <button class="swatch" type="button" data-accent="terracotta" style="background:#a85f3c" aria-label="Terracotta accent" aria-pressed="true" onclick="app.setAccent('terracotta')"></button>
+          <button class="swatch" type="button" data-accent="sage" style="background:#4f7566" aria-label="Sage accent" aria-pressed="false" onclick="app.setAccent('sage')"></button>
+          <button class="swatch" type="button" data-accent="mauve" style="background:#7b5f84" aria-label="Mauve accent" aria-pressed="false" onclick="app.setAccent('mauve')"></button>
+          <button class="swatch" type="button" data-accent="amber" style="background:#9c6b2f" aria-label="Amber accent" aria-pressed="false" onclick="app.setAccent('amber')"></button>
+        </div>
+      </div>
+      <div class="setting"><div class="l">Week starts on</div><div class="v">Monday</div></div>
+      <div class="setting"><div class="l">Storage</div><div class="v">Local to this browser</div></div>
+      <div class="setting">
+        <div><div class="l">Export data</div><div class="v">Download a JSON backup</div></div>
+        <button class="btn" type="button" onclick="app.exportData()">Download JSON</button>
+      </div>
+      <div class="setting">
+        <div><div class="l">Import data</div><div class="v">Replaces current data</div></div>
+        <input type="file" id="importFile" name="importFile" accept=".json,application/json" style="width:auto;font-size:11px" onchange="app.importData(this.files[0]);this.value=''">
+      </div>
+      <div class="setting">
+        <div><div class="l">Reset demo data</div><div class="v">Restore the example tasks, habits, and notes</div></div>
+        <button class="btn danger" type="button" onclick="app.resetDemo()">Reset demo</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-panel">
+    <button class="close-btn" type="button" onclick="app.closeModal()" aria-label="Close dialog">&#215;</button>
+    <h3 id="modalTitle">Add</h3>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn" type="button" onclick="app.closeModal()">Cancel</button>
+      <button class="btn primary" type="button" id="modalSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const LS_KEY = 'gradualist_data';
+  const TIMER_PRESETS = { focus: 25 * 60, short: 5 * 60, long: 15 * 60 };
+  const TIMER_LABELS = { focus: 'Focus', short: 'Short break', long: 'Long break' };
+  const VIEWS = ['dashboard', 'calendar', 'habits', 'tasks', 'journal', 'settings'];
+
+  const app = {
+    state: {
+      seeded: false,
+      theme: 'light',
+      accent: 'terracotta',
+      tasks: [],
+      habits: [],
+      logs: [],
+      blocks: [],
+      notes: {},
+      weekOffset: 0,
+      taskFilter: 'all',
+      journalDraft: null,
+      currentView: 'dashboard',
+      timer: { mode: 'focus', seconds: 1500, running: false, sessions: 0 },
+    },
+
+    init() {
+      this.loadLocal();
+      this.seedIfEmpty();
+      this.bind();
+      this.readUrl(false);
+      this.renderTheme();
+      this.showView(this.state.currentView, false);
+      this.updateTimerUI();
+      this.startTimerTick();
+    },
+
+    bind() {
+      document.querySelectorAll('.nav-link').forEach(a => {
+        a.addEventListener('click', (e) => { e.preventDefault(); this.showView(a.dataset.view); });
+      });
+      document.getElementById('openAdd').addEventListener('click', () => this.openAddTask());
+      document.getElementById('themeBtn').addEventListener('click', () => this.toggleTheme());
+      document.getElementById('modal').addEventListener('click', (e) => { if (e.target.id === 'modal') this.closeModal(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.getElementById('modal').classList.contains('open')) this.closeModal();
+      });
+      window.addEventListener('hashchange', () => this.readUrl(true));
+    },
+
+    loadLocal() {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return;
+      try {
+        const p = JSON.parse(raw);
+        this.state.seeded = !!p.seeded;
+        this.state.theme = p.theme === 'dark' ? 'dark' : 'light';
+        this.state.accent = ['terracotta', 'sage', 'mauve', 'amber'].includes(p.accent) ? p.accent : 'terracotta';
+        this.state.tasks = Array.isArray(p.tasks) ? p.tasks : [];
+        this.state.habits = Array.isArray(p.habits) ? p.habits : [];
+        this.state.logs = Array.isArray(p.logs) ? p.logs : [];
+        this.state.blocks = Array.isArray(p.blocks) ? p.blocks : [];
+        this.state.notes = p.notes && typeof p.notes === 'object' ? p.notes : {};
+        if (p.timer && p.timer.sessions) this.state.timer.sessions = p.timer.sessions;
+      } catch (e) { /* ignore corrupt local data */ }
+    },
+
+    saveLocal() {
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        seeded: true,
+        theme: this.state.theme,
+        accent: this.state.accent,
+        tasks: this.state.tasks,
+        habits: this.state.habits,
+        logs: this.state.logs,
+        blocks: this.state.blocks,
+        notes: this.state.notes,
+        timer: { sessions: this.state.timer.sessions },
+      }));
+    },
+
+    seedIfEmpty() {
+      if (this.state.seeded || this.state.tasks.length || this.state.habits.length) return;
+      const today = this.todayStr();
+      const tomorrow = this.fmtDate(this.addDays(new Date(), 1));
+      const days7 = this.lastNDays(7);
+
+      this.state.tasks = [
+        { id: 't1', title: 'Review morning notes', date: today, delegate: 'Me', priority: 'high', note: 'Check yesterday’s journal before planning the day.', done: false },
+        { id: 't2', title: 'Send weekly summary', date: today, delegate: 'Alex', priority: 'medium', note: 'Include the focus minutes and habit streaks.', done: true },
+        { id: 't3', title: 'Update habit tracker', date: today, delegate: 'Me', priority: 'low', note: '', done: false },
+        { id: 't4', title: 'Prepare sprint demo', date: tomorrow, delegate: 'Sam', priority: 'high', note: 'Share slides by noon.', done: false },
+        { id: 't5', title: 'Read design docs', date: null, delegate: 'Me', priority: 'medium', note: '', done: false },
+        { id: 't6', title: 'Organize reading list', date: today, delegate: 'Alex', priority: 'low', note: '', done: true },
+      ];
+
+      this.state.habits = [
+        { id: 'h1', name: 'Morning walk', schedule: 'daily', target: '5x / week', color: '#4f7566' },
+        { id: 'h2', name: 'Read 20 pages', schedule: 'daily', target: '7x / week', color: '#a85f3c' },
+        { id: 'h3', name: 'Deep work block', schedule: 'weekdays', target: '4x / week', color: '#7b5f84' },
+        { id: 'h4', name: 'Evening journal', schedule: 'daily', target: '6x / week', color: '#9c6b2f' },
+      ];
+
+      const logs = [];
+      for (let i = 0; i < 14; i++) {
+        const d = this.fmtDate(this.addDays(new Date(), -i));
+        this.state.habits.forEach((h, hi) => {
+          if ((i + hi * 2) % 7 !== 0 && (i * 3 + hi) % 11 !== 0) {
+            logs.push({ id: `l_${i}_${h.id}`, habit_id: h.id, date: d, done: true });
+          }
+        });
+      }
+      this.state.logs = logs;
+
+      const focusMins = [50, 90, 60, 120, 75, 45, 90];
+      const focusTitles = ['Reading', 'Deep work', 'Design review', 'Deep work', 'Writing', 'Planning', 'Deep work'];
+      this.state.blocks = days7.map((d, i) => ({
+        id: `bf_${i}`, title: focusTitles[i], date: d,
+        start: '09:00', end: this.addMinutesToTime('09:00', focusMins[i]),
+        block_type: 'focus', minutes: focusMins[i], note: i === 6 ? 'No notifications' : '',
+      }));
+      this.state.blocks.push(
+        { id: 'b1', title: 'Team sync', date: today, start: '11:00', end: '11:45', block_type: 'task', note: '', minutes: 45 },
+        { id: 'b2', title: 'Writing', date: today, start: '14:00', end: '15:30', block_type: 'task', note: 'Draft the weekly summary.', minutes: 90 },
+        { id: 'b3', title: 'Sprint demo prep', date: tomorrow, start: '10:00', end: '11:00', block_type: 'task', note: '', minutes: 60 }
+      );
+
+      this.state.notes[today] = { date: today, content: 'Felt focused this morning. The walk helped clear the head before deep work.\n\nTomorrow: finish the demo prep and send the summary by noon.' };
+      this.state.notes[this.fmtDate(this.addDays(new Date(), -1))] = { date: this.fmtDate(this.addDays(new Date(), -1)), content: 'A slower day. Kept the writing block short and left room to think.' };
+      this.state.notes[this.fmtDate(this.addDays(new Date(), -3))] = { date: this.fmtDate(this.addDays(new Date(), -3)), content: 'Good momentum on the reading habit. Two focused blocks before lunch.' };
+      this.saveLocal();
+    },
+
+    resetDemo() {
+      if (!confirm('Replace all current data with the example data?')) return;
+      localStorage.removeItem(LS_KEY);
+      this.state = {
+        seeded: false, theme: this.state.theme, accent: this.state.accent,
+        tasks: [], habits: [], logs: [], blocks: [], notes: {},
+        weekOffset: 0, taskFilter: 'all', journalDraft: null, currentView: 'dashboard',
+        timer: { mode: 'focus', seconds: 1500, running: false, sessions: 0 },
+      };
+      this.seedIfEmpty();
+      this.render();
+      this.toast('Demo data restored');
+    },
+
+    /* URL state */
+    readUrl(shouldRender) {
+      const raw = (location.hash || '').replace(/^#/, '');
+      const [viewPart, queryPart] = raw.split('?');
+      if (VIEWS.includes(viewPart)) this.state.currentView = viewPart;
+      const params = new URLSearchParams(queryPart || '');
+      const filter = params.get('filter');
+      if (['all', 'active', 'done'].includes(filter)) this.state.taskFilter = filter;
+      const week = Number(params.get('week'));
+      if (Number.isInteger(week) && Math.abs(week) < 520) this.state.weekOffset = week;
+      if (shouldRender) this.showView(this.state.currentView, false);
+    },
+
+    syncUrl() {
+      const q = new URLSearchParams();
+      if (this.state.currentView === 'tasks' && this.state.taskFilter !== 'all') q.set('filter', this.state.taskFilter);
+      if (this.state.currentView === 'calendar' && this.state.weekOffset) q.set('week', String(this.state.weekOffset));
+      const qs = q.toString();
+      history.replaceState(null, '', '#' + this.state.currentView + (qs ? '?' + qs : ''));
+    },
+
+    showView(name, updateHash = true) {
+      if (!VIEWS.includes(name)) name = 'dashboard';
+      document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+      document.querySelectorAll('.nav-link').forEach(a => {
+        const active = a.dataset.view === name;
+        a.classList.toggle('active', active);
+        if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      });
+      this.state.currentView = name;
+      if (updateHash) this.syncUrl();
+      this.renderView(name);
+    },
+
+    renderView(name) {
+      if (name === 'dashboard') this.renderDashboard();
+      if (name === 'calendar') this.renderCalendar();
+      if (name === 'habits') this.renderHabits();
+      if (name === 'tasks') this.renderTasks();
+      if (name === 'journal') this.renderJournal();
+      if (name === 'settings') this.renderSettings();
+    },
+
+    render() {
+      this.renderTheme();
+      this.renderView(this.state.currentView || 'dashboard');
+      this.updateTimerUI();
+    },
+
+    /* Theme and color */
+    toggleTheme() {
+      this.state.theme = this.state.theme === 'dark' ? 'light' : 'dark';
+      this.renderTheme();
+      this.saveLocal();
+      this.render();
+      this.toast(this.state.theme === 'dark' ? 'Dark theme' : 'Light theme');
+    },
+
+    setAccent(accent) {
+      this.state.accent = accent;
+      this.renderTheme();
+      this.saveLocal();
+      this.render();
+      this.toast('Accent updated');
+    },
+
+    renderTheme() {
+      const root = document.documentElement;
+      root.dataset.theme = this.state.theme;
+      root.dataset.accent = this.state.accent;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', this.state.theme === 'dark' ? '#191614' : '#fdfaf6');
+      document.getElementById('themeBtn').setAttribute('aria-label', this.state.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+      this.renderSettings();
+    },
+
+    renderSettings() {
+      const el = document.getElementById('themeLabel');
+      const btn = document.getElementById('themeToggleBtn');
+      if (!el || !btn) return;
+      const dark = this.state.theme === 'dark';
+      el.textContent = dark ? 'Cozy dark' : 'Cozy light';
+      btn.textContent = dark ? 'Switch to light' : 'Switch to dark';
+      document.querySelectorAll('.swatch').forEach(b => {
+        const active = b.dataset.accent === this.state.accent;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    },
+
+    accentColor() {
+      return getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#a85f3c';
+    },
+
+    isLightColor(hex) {
+      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '');
+      if (!m) return false;
+      const lum = 0.299 * parseInt(m[1], 16) + 0.587 * parseInt(m[2], 16) + 0.114 * parseInt(m[3], 16);
+      return lum > 185;
+    },
+
+    /* Dashboard */
+    renderDashboard() {
+      const today = this.todayStr();
+      const hour = new Date().getHours();
+      document.getElementById('dashTitle').textContent = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+      document.getElementById('todayDate').textContent = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date());
+      document.getElementById('quickJournalDate').textContent = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' }).format(new Date());
+
+      const tasksToday = this.state.tasks.filter(t => (t.date || '') === today);
+      const doneToday = tasksToday.filter(t => t.done).length;
+      const habitLogsToday = this.getLogsFor(today).filter(l => l.done).length;
+      const focusToday = this.state.blocks.filter(b => (b.date || '') === today && b.block_type === 'focus').reduce((s, b) => s + (b.minutes || 0), 0);
+      const nf = new Intl.NumberFormat();
+
+      document.getElementById('statTasks').textContent = nf.format(tasksToday.length);
+      document.getElementById('statDone').textContent = nf.format(doneToday);
+      document.getElementById('statHabits').textContent = nf.format(habitLogsToday);
+      document.getElementById('statFocus').textContent = nf.format(focusToday) + ' min';
+
+      const todayBlocks = this.state.blocks.filter(b => (b.date || '') === today).sort((a, b) => (a.start || '') < (b.start || '') ? -1 : 1);
+      const bc = document.getElementById('todayBlocks');
+      bc.innerHTML = todayBlocks.length ? todayBlocks.map(b => `
+        <button class="block-row" type="button" onclick="app.openEditBlock('${b.id}')" aria-label="Edit ${this.escAttr(b.title)} from ${this.escAttr(b.start)} to ${this.escAttr(b.end)}">
+          <span class="block-time">${this.esc(b.start)}–${this.esc(b.end)}</span>
+          <span class="block-title">${this.esc(b.title)}</span>
+          ${b.note ? `<span class="block-note">${this.esc(b.note)}</span>` : ''}
+          <span class="pill ${this.esc(b.block_type || 'task')}">${this.esc(b.block_type || 'task')}</span>
+        </button>`).join('') : '<div class="empty-state">No time blocks for today yet.</div>';
+
+      const total = this.state.tasks.length;
+      const doneAll = this.state.tasks.filter(t => t.done).length;
+      const pct = total ? Math.round(doneAll / total * 100) : 0;
+      document.getElementById('donutDetail').textContent = `${nf.format(doneAll)} of ${nf.format(total)}`;
+      this.drawDonut('chartDonut', pct, this.accentColor());
+
+      const days7 = this.lastNDays(7);
+      const focusByDay = {};
+      days7.forEach(d => focusByDay[d] = 0);
+      this.state.blocks.forEach(b => {
+        if (b.block_type === 'focus' && b.date && focusByDay[b.date] !== undefined) focusByDay[b.date] += (b.minutes || 0);
+      });
+      const points = days7.map(d => focusByDay[d]);
+      const labels = days7.map(d => new Intl.DateTimeFormat(undefined, { weekday: 'short' }).format(new Date(d + 'T00:00:00')));
+      document.getElementById('lineTotal').textContent = nf.format(points.reduce((a, b) => a + b, 0)) + ' min';
+      this.drawLine('chartLine', points, labels, this.accentColor());
+
+      const weekDays = this.getWeekDays(new Date());
+      document.getElementById('dashDayLetters').innerHTML = this.dayLettersHtml(weekDays);
+      document.getElementById('dashHabits').innerHTML = this.state.habits.length
+        ? this.state.habits.map(h => this.habitRowHtml(h, weekDays, false)).join('')
+        : '<div class="empty-state">No habits yet.</div>';
+
+      const note = this.noteContent(this.state.notes[today]);
+      document.getElementById('dashJournal').textContent = note || 'No note for today yet.';
+      document.getElementById('dashJournalInput').value = this.state.journalDraft !== null ? this.state.journalDraft : note;
+    },
+
+    drawDonut(id, pct, color) {
+      const svg = document.getElementById(id);
+      const r = 44, c = 2 * Math.PI * r;
+      svg.setAttribute('viewBox', '0 0 120 120');
+      svg.setAttribute('aria-label', `Task completion: ${pct} percent`);
+      svg.innerHTML = `
+        <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--surface-3)" stroke-width="11"/>
+        <circle cx="60" cy="60" r="${r}" fill="none" stroke="${color}" stroke-width="11" stroke-linecap="round"
+          stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${(c * (1 - pct / 100)).toFixed(2)}" transform="rotate(-90 60 60)"/>
+        <text x="60" y="65" text-anchor="middle" font-size="22" font-weight="700" fill="var(--ink)">${pct}%</text>`;
+    },
+
+    drawLine(id, points, labels, color) {
+      const svg = document.getElementById(id);
+      const w = 320, h = 130, padL = 28, padR = 10, padT = 12, padB = 22;
+      const max = Math.max(...points, 30);
+      const x = i => padL + i * ((w - padL - padR) / Math.max(points.length - 1, 1));
+      const y = v => h - padB - (v / max) * (h - padT - padB);
+      const line = points.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+      const area = `${padL},${h - padB} ` + line + ` ${x(points.length - 1).toFixed(1)},${h - padB}`;
+      const gradId = id + 'Grad';
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svg.setAttribute('aria-label', `Focus minutes over seven days, total ${points.reduce((a, b) => a + b, 0)} minutes`);
+      svg.innerHTML = `
+        <defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${color}" stop-opacity="0.26"/>
+          <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+        </linearGradient></defs>
+        ${[0, 0.5, 1].map(f => {
+          const gy = y(max * f);
+          return `<line x1="${padL}" y1="${gy.toFixed(1)}" x2="${w - padR}" y2="${gy.toFixed(1)}" stroke="var(--border)" stroke-width="1"/>
+            <text x="${padL - 6}" y="${(gy + 3).toFixed(1)}" text-anchor="end" font-size="9" fill="var(--ink-faint)">${Math.round(max * f)}</text>`;
+        }).join('')}
+        <polygon points="${area}" fill="url(#${gradId})"/>
+        <polyline points="${line}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+        ${points.map((v, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="3.2" fill="var(--surface)" stroke="${color}" stroke-width="2"><title>${this.escAttr(labels[i])}: ${v} min</title></circle>`).join('')}
+        ${labels.map((l, i) => `<text x="${x(i).toFixed(1)}" y="${h - 5}" text-anchor="middle" font-size="9" fill="var(--ink-faint)">${this.esc(l)}</text>`).join('')}`;
+    },
+
+    /* Calendar */
+    renderCalendar() {
+      const monday = this.getMondayOffset(this.state.weekOffset || 0);
+      const days = Array.from({ length: 7 }, (_, i) => this.addDays(monday, i));
+      const today = this.todayStr();
+      const wdShort = new Intl.DateTimeFormat(undefined, { weekday: 'short' });
+      const fmt = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
+      const sameYear = days[0].getFullYear() === days[6].getFullYear();
+      document.getElementById('weekRange').textContent = sameYear
+        ? `${fmt.format(days[0])} – ${fmt.format(days[6])}`
+        : `${fmt.format(days[0])} ${days[0].getFullYear()} – ${fmt.format(days[6])} ${days[6].getFullYear()}`;
+
+      let html = '<div class="week-head week-gutter" aria-hidden="true"></div>';
+      days.forEach(d => {
+        const isToday = this.fmtDate(d) === today;
+        html += `<div class="week-head ${isToday ? 'today' : ''}">${this.esc(wdShort.format(d))}<span class="dnum">${d.getDate()}</span></div>`;
+      });
+      html += '<div class="week-gutter" aria-hidden="true"></div>';
+      days.forEach(d => {
+        const ds = this.fmtDate(d), isToday = ds === today;
+        const dayBlocks = (this.state.blocks || []).filter(b => b.date === ds).sort((a, b) => (a.start || '') < (b.start || '') ? -1 : 1);
+        const blocksHtml = dayBlocks.map(b => `
+          <button class="day-block ${this.esc(b.block_type || 'task')}" type="button" onclick="app.openEditBlock('${b.id}')"
+            aria-label="Edit ${this.escAttr(b.title)}, ${this.escAttr(b.start)} to ${this.escAttr(b.end)}">
+            <span class="t">${this.esc(b.title)}</span><span class="d">${this.esc(b.start)}&ndash;${this.esc(b.end)}</span>
+          </button>`).join('');
+        html += `<div class="day-col ${isToday ? 'today' : ''}">${blocksHtml}<button class="btn sm subtle day-add" type="button" onclick="app.openAddBlock('${ds}')" aria-label="Add block on ${this.escAttr(ds)}">+ Block</button></div>`;
+      });
+      document.getElementById('weekGrid').innerHTML = html;
+    },
+
+    shiftWeek(offset) { this.state.weekOffset += offset; this.syncUrl(); this.renderCalendar(); },
+    goToday() { this.state.weekOffset = 0; this.showView('calendar'); },
+
+    /* Habits */
+    dayLettersHtml(weekDays) {
+      const wd = new Intl.DateTimeFormat(undefined, { weekday: 'narrow' });
+      return weekDays.map(d => `<span>${this.esc(wd.format(new Date(d + 'T00:00:00')))}</span>`).join('');
+    },
+
+    habitRowHtml(h, weekDays, withActions) {
+      const color = h.color || this.accentColor();
+      const light = this.isLightColor(color) ? ' light-check' : '';
+      const doneCount = weekDays.reduce((s, d) => s + (this.state.logs.some(l => l.habit_id === h.id && l.date === d && l.done) ? 1 : 0), 0);
+      const checks = weekDays.map(d => {
+        const done = this.state.logs.some(l => l.habit_id === h.id && l.date === d && l.done);
+        const label = `${done ? 'Mark incomplete' : 'Mark complete'}: ${h.name} on ${this.friendlyDate(d)}`;
+        return `<button class="check-btn ${done ? 'done' + light : ''}" type="button" style="--habit-color:${color}"
+          aria-pressed="${done ? 'true' : 'false'}" aria-label="${this.escAttr(label)}"
+          onclick="app.toggleLog('${h.id}', '${d}')">${done ? '&#10003;' : ''}</button>`;
+      }).join('');
+      return `<div class="habit-row">
+        <span class="habit-dot" style="background:${color}" aria-hidden="true"></span>
+        <div class="habit-info">
+          <div class="habit-name">${this.esc(h.name)}</div>
+          <div class="habit-sched"><span>${this.esc(h.schedule || 'daily')}</span>${h.target ? `<span>${this.esc(h.target)}</span>` : ''}<span>${doneCount}/${weekDays.length} this week</span></div>
+        </div>
+        <div class="habit-checks">${checks}</div>
+        ${withActions ? `<div class="task-actions">
+          <button class="btn sm" type="button" onclick="app.openEditHabit('${h.id}')" aria-label="Edit habit ${this.escAttr(h.name)}">Edit</button>
+          <button class="btn sm danger" type="button" onclick="app.deleteHabit('${h.id}')" aria-label="Remove habit ${this.escAttr(h.name)}">Remove</button>
+        </div>` : ''}
+      </div>`;
+    },
+
+    renderHabits() {
+      const weekDays = this.getWeekDays(new Date());
+      document.getElementById('habitDayLetters').innerHTML = this.dayLettersHtml(weekDays);
+      const list = document.getElementById('habitList');
+      list.innerHTML = this.state.habits.length
+        ? this.state.habits.map(h => this.habitRowHtml(h, weekDays, true)).join('')
+        : '<div class="empty-state">No habits yet. Add your first habit.</div>';
+      this.renderHabitChart(weekDays);
+    },
+
+    renderHabitChart(weekDays) {
+      const svg = document.getElementById('chartHabitBar');
+      const data = this.state.habits.map(h => ({
+        v: weekDays.reduce((s, d) => s + (this.state.logs.some(l => l.habit_id === h.id && l.date === d && l.done) ? 1 : 0), 0),
+        l: h.name, color: h.color || this.accentColor(),
+      }));
+      const total = data.reduce((s, d) => s + d.v, 0);
+      const maxPossible = Math.max(data.length * 7, 1);
+      document.getElementById('habitChartSummary').textContent = `${total} of ${maxPossible} check-ins`;
+      const w = 360, h = 140, padL = 22, padR = 8, padT = 16, padB = 34;
+      const max = Math.max(...data.map(d => d.v), 7);
+      const slot = (w - padL - padR) / Math.max(data.length, 1);
+      const barW = Math.min(42, slot * 0.56);
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      svg.setAttribute('aria-label', `Weekly habit consistency: ${total} of ${maxPossible} check-ins`);
+      svg.innerHTML = `
+        <line x1="${padL}" y1="${h - padB}" x2="${w - padR}" y2="${h - padB}" stroke="var(--border)" stroke-width="1"/>
+        ${data.map((d, i) => {
+          const x = padL + i * slot + (slot - barW) / 2;
+          const bh = Math.max(2, (d.v / max) * (h - padT - padB));
+          const y = h - padB - bh;
+          const short = d.l.length > 13 ? d.l.slice(0, 12) + '…' : d.l;
+          return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="${d.color}">
+              <title>${this.escAttr(d.l)}: ${d.v} of 7 days</title></rect>
+            <text x="${(x + barW / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">${d.v}</text>
+            <text x="${(x + barW / 2).toFixed(1)}" y="${h - 10}" text-anchor="middle" font-size="9" fill="var(--ink-soft)">${this.esc(short)}</text>`;
+        }).join('')}`;
+    },
+
+    /* Tasks */
+    renderTasks() {
+      const nf = new Intl.NumberFormat();
+      const counts = {
+        all: this.state.tasks.length,
+        active: this.state.tasks.filter(t => !t.done).length,
+        done: this.state.tasks.filter(t => t.done).length,
+      };
+      document.querySelectorAll('[data-filter]').forEach(b => {
+        const f = b.dataset.filter;
+        b.classList.toggle('active', f === this.state.taskFilter);
+        b.textContent = f.charAt(0).toUpperCase() + f.slice(1) + ' (' + nf.format(counts[f]) + ')';
+        b.setAttribute('aria-pressed', f === this.state.taskFilter ? 'true' : 'false');
+      });
+      let tasks = [...(this.state.tasks || [])];
+      if (this.state.taskFilter === 'active') tasks = tasks.filter(t => !t.done);
+      if (this.state.taskFilter === 'done') tasks = tasks.filter(t => t.done);
+      tasks.sort((a, b) => (a.date || '9999') < (b.date || '9999') ? -1 : (a.date || '9999') > (b.date || '9999') ? 1 : 0);
+
+      const list = document.getElementById('taskList');
+      list.innerHTML = tasks.length ? tasks.map(t => {
+        const due = t.date ? `Due ${this.friendlyDate(t.date)}` : 'Unscheduled';
+        return `<div class="task-row ${t.done ? 'done' : ''}">
+          <button class="check-btn task-check ${t.done ? 'done' : ''}" type="button"
+            aria-pressed="${t.done ? 'true' : 'false'}" aria-label="${t.done ? 'Mark incomplete' : 'Mark complete'}: ${this.escAttr(t.title)}"
+            onclick="app.toggleTask('${t.id}')">${t.done ? '&#10003;' : ''}</button>
+          <div class="task-main">
+            <div class="task-title">${this.esc(t.title)}</div>
+            <div class="task-meta">
+              <span class="pill medium">Delegate: ${this.esc(t.delegate || '—')}</span>
+              <span>${this.esc(due)}</span>
+              <span class="pill ${this.esc(t.priority || 'medium')}">${this.esc(t.priority || 'medium')}</span>
+            </div>
+            ${t.note ? `<div class="task-note">${this.esc(t.note)}</div>` : ''}
+          </div>
+          <div class="task-actions">
+            <button class="btn sm" type="button" onclick="app.openEditTask('${t.id}')" aria-label="Edit task ${this.escAttr(t.title)}">Edit</button>
+            <button class="btn sm danger" type="button" onclick="app.deleteTask('${t.id}')" aria-label="Delete task ${this.escAttr(t.title)}">Delete</button>
+          </div>
+        </div>`;
+      }).join('') : '<div class="card empty-state">No tasks in this view.</div>';
+    },
+
+    filterTasks(f) { this.state.taskFilter = f; this.syncUrl(); this.renderTasks(); },
+
+    /* Journal */
+    noteContent(note) { return typeof note === 'string' ? note : (note && note.content) || ''; },
+
+    renderJournal() {
+      const today = this.todayStr();
+      document.getElementById('journalDate').textContent = new Intl.DateTimeFormat(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date());
+      const note = this.noteContent(this.state.notes[today]);
+      document.getElementById('journalInput').value = this.state.journalDraft !== null ? this.state.journalDraft : note;
+      const entries = Object.entries(this.state.notes || {}).sort((a, b) => a[0] < b[0] ? 1 : -1).slice(0, 10);
+      document.getElementById('journalList').innerHTML = entries.length
+        ? entries.map(([d, c]) => `<div class="journal-entry"><span class="d">${this.esc(this.friendlyDate(d))}</span><p>${this.esc(this.noteContent(c) || 'Empty note')}</p></div>`).join('')
+        : '<div class="empty-state">No entries yet.</div>';
+    },
+
+    draftJournal(v) { this.state.journalDraft = v; },
+    saveJournal() {
+      const today = this.todayStr();
+      const active = document.querySelector('.view.active');
+      const el = active && active.id === 'view-dashboard' ? document.getElementById('dashJournalInput') : document.getElementById('journalInput');
+      const val = el ? el.value : (this.state.journalDraft || '');
+      this.state.notes[today] = { date: today, content: val };
+      this.state.journalDraft = val;
+      this.saveLocal();
+      this.render();
+      this.toast('Note saved');
+    },
+
+    /* Timer */
+    startTimerTick() {
+      setInterval(() => {
+        const t = this.state.timer;
+        if (!t.running) return;
+        t.seconds = Math.max(0, t.seconds - 1);
+        if (t.seconds === 0) {
+          t.running = false;
+          t.sessions += 1;
+          this.saveLocal();
+          this.toast(`${TIMER_LABELS[t.mode]} complete. Take a breath.`);
+        }
+        this.updateTimerUI();
+      }, 1000);
+    },
+
+    updateTimerUI() {
+      const t = this.state.timer;
+      const total = TIMER_PRESETS[t.mode] || 1500;
+      const m = String(Math.floor(t.seconds / 60)).padStart(2, '0');
+      const s = String(t.seconds % 60).padStart(2, '0');
+      document.getElementById('timerTime').textContent = m + ':' + s;
+      document.getElementById('timerModeLabel').textContent = TIMER_LABELS[t.mode] || 'Focus';
+      document.getElementById('timerToggleBtn').textContent = t.running ? 'Pause' : 'Start';
+      document.getElementById('timerSessions').textContent = `${new Intl.NumberFormat().format(t.sessions)} session${t.sessions === 1 ? '' : 's'}`;
+      document.querySelectorAll('.timer-modes .btn').forEach(b => b.classList.toggle('active', b.dataset.mode === t.mode));
+      const c = 2 * Math.PI * 72;
+      const arc = document.getElementById('timerArc');
+      arc.setAttribute('stroke-dasharray', c.toFixed(2));
+      arc.setAttribute('stroke-dashoffset', (c * (1 - t.seconds / total)).toFixed(2));
+    },
+
+    timerToggle() { this.state.timer.running = !this.state.timer.running; this.updateTimerUI(); },
+    timerReset() { this.state.timer.running = false; this.state.timer.seconds = TIMER_PRESETS[this.state.timer.mode] || 1500; this.updateTimerUI(); },
+    timerSetMode(mode) {
+      if (!TIMER_PRESETS[mode]) return;
+      this.state.timer.mode = mode;
+      this.state.timer.running = false;
+      this.state.timer.seconds = TIMER_PRESETS[mode];
+      this.updateTimerUI();
+    },
+
+    /* Modal helpers */
+    openModal(title, bodyHtml, onSave) {
+      this._lastFocus = document.activeElement;
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHtml;
+      document.getElementById('modalSave').onclick = onSave;
+      document.getElementById('modal').classList.add('open');
+      const first = document.querySelector('#modalBody input, #modalBody select, #modalBody textarea');
+      if (first) first.focus();
+    },
+    closeModal() {
+      document.getElementById('modal').classList.remove('open');
+      if (this._lastFocus && typeof this._lastFocus.focus === 'function') this._lastFocus.focus();
+    },
+    fieldError(id, msg) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = msg || '';
+    },
+
+    openAddTask(prefillDate) { this.modalTask(null, prefillDate); },
+    openEditTask(id) { const t = this.state.tasks.find(x => x.id === id); if (t) this.modalTask(t); },
+    modalTask(t, prefillDate) {
+      const isEdit = !!t;
+      this.openModal(isEdit ? 'Edit task' : 'New task', `
+        <div class="form-card">
+          <label for="mTaskTitle">Title</label>
+          <input id="mTaskTitle" name="title" type="text" autocomplete="off" placeholder="Review morning notes…" value="${this.escAttr(t ? t.title : '')}">
+          <p class="field-error" id="errTaskTitle" role="alert"></p>
+        </div>
+        <div class="form-row">
+          <div class="form-card"><label for="mTaskDate">Date</label><input id="mTaskDate" name="date" type="date" value="${t && t.date ? this.escAttr(t.date) : (prefillDate ? this.escAttr(prefillDate) : '')}"></div>
+          <div class="form-card"><label for="mTaskDelegate">Delegate to</label><input id="mTaskDelegate" name="delegate" type="text" autocomplete="off" placeholder="e.g. Alex…" value="${this.escAttr(t ? t.delegate : '')}"></div>
+          <div class="form-card"><label for="mTaskPriority">Priority</label><select id="mTaskPriority" name="priority"><option value="low">low</option><option value="medium">medium</option><option value="high">high</option></select></div>
+        </div>
+        <div class="form-card"><label for="mTaskNote">Note</label><textarea id="mTaskNote" name="note" rows="3" placeholder="A short note…">${this.esc(t ? t.note : '')}</textarea></div>
+      `, () => {
+        const titleEl = document.getElementById('mTaskTitle');
+        const title = titleEl.value.trim();
+        if (!title) { this.fieldError('errTaskTitle', 'Enter a task title.'); titleEl.focus(); return; }
+        const task = {
+          id: t ? t.id : 't_' + Date.now(),
+          title,
+          date: document.getElementById('mTaskDate').value || undefined,
+          delegate: document.getElementById('mTaskDelegate').value.trim() || undefined,
+          priority: document.getElementById('mTaskPriority').value || 'medium',
+          note: document.getElementById('mTaskNote').value.trim() || undefined,
+          done: t ? t.done : false,
+        };
+        if (!t) this.state.tasks.push(task); else Object.assign(t, task);
+        this.saveLocal(); this.closeModal(); this.render();
+        this.toast(isEdit ? 'Task updated' : 'Task added');
+      });
+      if (t) document.getElementById('mTaskPriority').value = t.priority || 'medium';
+    },
+
+    toggleTask(id) {
+      const t = this.state.tasks.find(x => x.id === id);
+      if (!t) return;
+      t.done = !t.done;
+      this.saveLocal(); this.render();
+    },
+
+    deleteTask(id) {
+      const idx = this.state.tasks.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      const [item] = this.state.tasks.splice(idx, 1);
+      this.saveLocal(); this.render();
+      this.toast('Task deleted', () => {
+        this.state.tasks.splice(Math.min(idx, this.state.tasks.length), 0, item);
+        this.saveLocal(); this.render(); this.toast('Task restored');
+      });
+    },
+
+    openAddHabit() { this.modalHabit(null); },
+    openEditHabit(id) { const h = this.state.habits.find(x => x.id === id); if (h) this.modalHabit(h); },
+    modalHabit(h) {
+      const isEdit = !!h;
+      this.openModal(isEdit ? 'Edit habit' : 'New habit', `
+        <div class="form-card">
+          <label for="mHabitName">Name</label>
+          <input id="mHabitName" name="name" type="text" autocomplete="off" placeholder="Morning walk…" value="${this.escAttr(h ? h.name : '')}">
+          <p class="field-error" id="errHabitName" role="alert"></p>
+        </div>
+        <div class="form-row">
+          <div class="form-card"><label for="mHabitSchedule">Schedule</label><select id="mHabitSchedule" name="schedule"><option>daily</option><option>weekdays</option><option>weekends</option><option>custom</option></select></div>
+          <div class="form-card"><label for="mHabitTarget">Target</label><input id="mHabitTarget" name="target" type="text" autocomplete="off" placeholder="e.g. 5x / week…" value="${this.escAttr(h ? h.target : '')}"></div>
+          <div class="form-card"><label for="mHabitColor">Color</label><input id="mHabitColor" name="color" type="color" value="${h && h.color ? this.escAttr(h.color) : '#a85f3c'}" style="height:38px;padding:4px"></div>
+        </div>
+      `, () => {
+        const nameEl = document.getElementById('mHabitName');
+        const name = nameEl.value.trim();
+        if (!name) { this.fieldError('errHabitName', 'Enter a habit name.'); nameEl.focus(); return; }
+        const habit = {
+          id: h ? h.id : 'h_' + Date.now(),
+          name,
+          schedule: document.getElementById('mHabitSchedule').value || 'daily',
+          target: document.getElementById('mHabitTarget').value.trim() || undefined,
+          color: document.getElementById('mHabitColor').value || '#a85f3c',
+        };
+        if (!h) this.state.habits.push(habit); else Object.assign(h, habit);
+        this.saveLocal(); this.closeModal(); this.render();
+        this.toast(isEdit ? 'Habit updated' : 'Habit added');
+      });
+      if (h) document.getElementById('mHabitSchedule').value = h.schedule || 'daily';
+    },
+
+    deleteHabit(id) {
+      const idx = this.state.habits.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      const [item] = this.state.habits.splice(idx, 1);
+      const removedLogs = this.state.logs.filter(l => l.habit_id === id);
+      this.state.logs = this.state.logs.filter(l => l.habit_id !== id);
+      this.saveLocal(); this.render();
+      this.toast('Habit removed', () => {
+        this.state.habits.splice(Math.min(idx, this.state.habits.length), 0, item);
+        this.state.logs = this.state.logs.concat(removedLogs);
+        this.saveLocal(); this.render(); this.toast('Habit restored');
+      });
+    },
+
+    toggleLog(habitId, date) {
+      const idx = this.state.logs.findIndex(l => l.habit_id === habitId && l.date === date);
+      if (idx >= 0) this.state.logs.splice(idx, 1);
+      else this.state.logs.push({ id: 'log_' + Date.now(), habit_id: habitId, date, done: true });
+      this.saveLocal();
+      this.renderView(this.state.currentView);
+    },
+
+    openAddBlock(prefillDate) { this.modalBlock(null, prefillDate); },
+    openEditBlock(id) { const b = this.state.blocks.find(x => x.id === id); if (b) this.modalBlock(b); },
+    modalBlock(b, prefillDate) {
+      const isEdit = !!b;
+      this.openModal(isEdit ? 'Edit time block' : 'New time block', `
+        <div class="form-card">
+          <label for="mBlockTitle">Title</label>
+          <input id="mBlockTitle" name="title" type="text" autocomplete="off" placeholder="Deep work…" value="${this.escAttr(b ? b.title : '')}">
+          <p class="field-error" id="errBlockTitle" role="alert"></p>
+        </div>
+        <div class="form-row">
+          <div class="form-card"><label for="mBlockDate">Date</label><input id="mBlockDate" name="date" type="date" value="${b && b.date ? this.escAttr(b.date) : (prefillDate ? this.escAttr(prefillDate) : this.todayStr())}"></div>
+          <div class="form-card"><label for="mBlockStart">Start</label><input id="mBlockStart" name="start" type="time" value="${b ? this.escAttr(b.start) : '09:00'}"></div>
+          <div class="form-card"><label for="mBlockEnd">End</label><input id="mBlockEnd" name="end" type="time" value="${b ? this.escAttr(b.end) : '10:00'}"></div>
+        </div>
+        <div class="form-card"><label for="mBlockType">Type</label><select id="mBlockType" name="type"><option value="task">task</option><option value="focus">focus</option><option value="habit">habit</option></select></div>
+        <div class="form-card"><label for="mBlockNote">Note</label><textarea id="mBlockNote" name="note" rows="2" placeholder="Optional note…">${this.esc(b ? b.note : '')}</textarea></div>
+        ${isEdit ? `<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border)"><button class="btn sm danger" type="button" onclick="app.removeBlock('${b.id}')">Delete block</button></div>` : ''}
+      `, () => {
+        const titleEl = document.getElementById('mBlockTitle');
+        const title = titleEl.value.trim();
+        if (!title) { this.fieldError('errBlockTitle', 'Enter a block title.'); titleEl.focus(); return; }
+        const start = document.getElementById('mBlockStart').value || '09:00';
+        const end = document.getElementById('mBlockEnd').value || '10:00';
+        const block = {
+          id: b ? b.id : 'b_' + Date.now(),
+          title,
+          date: document.getElementById('mBlockDate').value || this.todayStr(),
+          start, end,
+          block_type: document.getElementById('mBlockType').value || 'task',
+          note: document.getElementById('mBlockNote').value.trim() || undefined,
+          minutes: this.minutesBetween(start, end),
+        };
+        if (!b) this.state.blocks.push(block); else Object.assign(b, block);
+        this.saveLocal(); this.closeModal(); this.render();
+        this.toast(isEdit ? 'Block updated' : 'Block added');
+      });
+      if (b) document.getElementById('mBlockType').value = b.block_type || 'task';
+    },
+
+    removeBlock(id) { this.closeModal(); this.deleteBlock(id); },
+
+    deleteBlock(id) {
+      const idx = this.state.blocks.findIndex(x => x.id === id);
+      if (idx < 0) return;
+      const [item] = this.state.blocks.splice(idx, 1);
+      this.saveLocal(); this.render();
+      this.toast('Block deleted', () => {
+        this.state.blocks.splice(Math.min(idx, this.state.blocks.length), 0, item);
+        this.saveLocal(); this.render(); this.toast('Block restored');
+      });
+    },
+
+    minutesBetween(start, end) {
+      const s = start.split(':').map(Number), e = end.split(':').map(Number);
+      return Math.max(0, (e[0] * 60 + e[1]) - (s[0] * 60 + s[1]));
+    },
+
+    addMinutesToTime(time, mins) {
+      const [h, m] = time.split(':').map(Number);
+      const total = h * 60 + m + mins;
+      return String(Math.floor(total / 60) % 24).padStart(2, '0') + ':' + String(total % 60).padStart(2, '0');
+    },
+
+    /* Data */
+    exportData() {
+      const blob = new Blob([JSON.stringify({
+        seeded: true, theme: this.state.theme, accent: this.state.accent,
+        tasks: this.state.tasks, habits: this.state.habits, logs: this.state.logs,
+        blocks: this.state.blocks, notes: this.state.notes,
+      }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'gradualist-export.json'; a.click();
+      URL.revokeObjectURL(url);
+      this.toast('Exported JSON');
+    },
+
+    importData(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const p = JSON.parse(e.target.result);
+          if (!p || typeof p !== 'object') throw new Error('Invalid');
+          if (!confirm('Replace all current data with the imported file?')) return;
+          this.state.tasks = Array.isArray(p.tasks) ? p.tasks : [];
+          this.state.habits = Array.isArray(p.habits) ? p.habits : [];
+          this.state.logs = Array.isArray(p.logs) ? p.logs : [];
+          this.state.blocks = Array.isArray(p.blocks) ? p.blocks : [];
+          this.state.notes = p.notes && typeof p.notes === 'object' ? p.notes : {};
+          this.state.seeded = true;
+          if (p.theme === 'dark' || p.theme === 'light') this.state.theme = p.theme;
+          if (['terracotta', 'sage', 'mauve', 'amber'].includes(p.accent)) this.state.accent = p.accent;
+          this.state.journalDraft = null;
+          this.saveLocal(); this.render(); this.toast('Data imported');
+        } catch (err) { alert('Invalid JSON file. Choose a gradualist export.'); }
+      };
+      reader.readAsText(file);
+    },
+
+    /* Utilities */
+    esc(s) {
+      if (s == null) return '';
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    },
+    escAttr(s) { return this.esc(s); },
+    todayStr() { return this.fmtDate(new Date()); },
+    fmtDate(d) {
+      const date = d instanceof Date ? d : new Date(d);
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    },
+    addDays(d, days) { const r = new Date(d); r.setDate(r.getDate() + days); return r; },
+    friendlyDate(iso) {
+      if (!iso) return '';
+      return new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric' }).format(new Date(iso + 'T00:00:00'));
+    },
+    lastNDays(n) { return Array.from({ length: n }, (_, i) => this.fmtDate(this.addDays(new Date(), -(n - 1 - i)))); },
+    getMondayOffset(offset) {
+      const now = new Date(), day = now.getDay();
+      const monday = new Date(now);
+      monday.setDate(now.getDate() - (day === 0 ? 6 : day - 1));
+      monday.setHours(0, 0, 0, 0);
+      monday.setDate(monday.getDate() + offset * 7);
+      return monday;
+    },
+    getWeekDays(date) {
+      const d = new Date(date), day = d.getDay();
+      const monday = new Date(d);
+      monday.setDate(d.getDate() - (day === 0 ? 6 : day - 1));
+      return Array.from({ length: 7 }, (_, i) => this.fmtDate(this.addDays(monday, i)));
+    },
+    getLogsFor(date) { return (this.state.logs || []).filter(l => l.date === date); },
+    toast(msg, undoFn) {
+      const t = document.getElementById('toast');
+      clearTimeout(this._toastTimer);
+      t.textContent = '';
+      const span = document.createElement('span');
+      span.textContent = msg;
+      t.appendChild(span);
+      if (undoFn) {
+        const btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'toast-action'; btn.textContent = 'Undo';
+        btn.addEventListener('click', () => { undoFn(); t.classList.remove('show'); });
+        t.appendChild(btn);
+      }
+      t.classList.add('show');
+      this._toastTimer = setTimeout(() => t.classList.remove('show'), undoFn ? 5000 : 2400);
+    },
+  };
+
+  app.init();
+</script>
+</body>
+</html>
